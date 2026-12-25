@@ -1,0 +1,113 @@
+{
+  "table_rows": {
+    "Profit and Loss": 29842,
+    "Account": 35,
+    "Organization": 9,
+    "Department": 7,
+    "Scenario": 2,
+    "Statement Line": 8,
+    "Date": 1127
+  },
+  "source_rows": 39409,
+  "row_accounting": {
+    "profit_and_loss": 29846,
+    "statistical": 1439,
+    "balance_sheet": 8124,
+    "other": 0
+  },
+  "key_collisions_merged": 4,
+  "other_processes_in_source": {
+    "balance_sheet": {
+      "rows": 8124,
+      "scenarios": [
+        "Actual"
+      ],
+      "posting_dates": 38,
+      "departments": 3,
+      "accounts": 33,
+      "dates_where_assets_differ_from_liabilities_and_equity": 0
+    },
+    "statistical": {
+      "rows": 1439,
+      "scenarios": [
+        "Actual"
+      ],
+      "posting_dates": 36,
+      "departments": 7,
+      "accounts": 3
+    }
+  },
+  "months": {
+    "first": "2010-12-01",
+    "last": "2013-12-01",
+    "count": 37
+  },
+  "budget_window": {
+    "first": "2010-12-01",
+    "last": "2011-11-01",
+    "organizations": [
+      "Canadian Division",
+      "Central Division",
+      "Northeast Division",
+      "Northwest Division",
+      "Southeast Division",
+      "Southwest Division"
+    ],
+    "accounts": 28
+  },
+  "actual_by_year": {
+    "2011": {
+      "Net Sales": 24246689.54,
+      "Cost of Sales": -8006174.63,
+      "Operating Expenses": -8933709.81,
+      "Other Income and Expense": 19025.61,
+      "Taxes": -1863762.18,
+      "Gross Margin": 16240514.91,
+      "Operating Profit": 7306805.1,
+      "Net Income": 5462068.53
+    },
+    "2012": {
+      "Net Sales": 35298263.43,
+      "Cost of Sales": -10725214.82,
+      "Operating Expenses": -14750839.5,
+      "Other Income and Expense": 14314.14,
+      "Taxes": -2921485.87,
+      "Gross Margin": 24573048.61,
+      "Operating Profit": 9822209.11,
+      "Net Income": 6915037.38
+    },
+    "2013": {
+      "Net Sales": 42856930.86,
+      "Cost of Sales": -13652048.32,
+      "Operating Expenses": -18251386.64,
+      "Other Income and Expense": 16898.44,
+      "Taxes": -2418893.82,
+      "Gross Margin": 29204882.54,
+      "Operating Profit": 10953495.9,
+      "Net Income": 8551500.52
+    }
+  },
+  "budget_window_like_for_like": {
+    "actual_in_scope": {
+      "Net Sales": 21821826.43,
+      "Cost of Sales": -7398906.58,
+      "Operating Expenses": -8329775.7,
+      "Other Income and Expense": 0.0,
+      "Taxes": 0.0,
+      "Gross Margin": 14422919.85,
+      "Operating Profit": 6093144.15,
+      "Net Income": 6093144.15
+    },
+    "budget": {
+      "Net Sales": 24161650.0,
+      "Cost of Sales": -8356700.0,
+      "Operating Expenses": -7507200.0,
+      "Other Income and Expense": 0.0,
+      "Taxes": 0.0,
+      "Gross Margin": 15804950.0,
+      "Operating Profit": 8297750.0,
+      "Net Income": 8297750.0
+    },
+    "actual_in_window_outside_scope_operating_profit": -8416.89
+  }
+}

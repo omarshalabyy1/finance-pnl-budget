@@ -1,0 +1,24 @@
+{
+  "client": "Finance pack",
+  "source": "none: no logo, portfolio project",
+  "logo": "C:/Users/DELL/GitHub/finance-pnl-budget/powerbi/brand/_grey.png",
+  "accent": "#2563EB",
+  "dark": "#0E1630",
+  "soft": "#E3EBFE",
+  "data_colors": [
+    "#2563EB",
+    "#0E1630",
+    "#8DB0FF",
+    "#4A5675",
+    "#1D4FD7",
+    "#C7D7FE"
+  ],
+  "note": "logo has no usable colour: fell back to Omar's site palette",
+  "good": "#2E9E6B",
+  "neutral": "#8A94A0",
+  "bad": "#C2410C",
+  "text": "#0F2A3D",
+  "muted": "#5B6B7A",
+  "page": "#F4F6F8",
+  "accent_on_white_contrast": 5.17
+}

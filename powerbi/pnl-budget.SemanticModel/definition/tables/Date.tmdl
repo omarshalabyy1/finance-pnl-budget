@@ -1,0 +1,113 @@
+/// Calendar: one row per day. Marked as the date table; the fact joins on its month.
+table Date
+	lineageTag: 78352469-4458-55b7-8d78-8ce2b784c249
+	dataCategory: Time
+
+	/// Calendar day. The fact joins on the first day of its month.
+	column Date
+		dataType: dateTime
+		isKey
+		formatString: dd mmm yyyy
+		lineageTag: e45b3851-8497-59b1-bdc3-2b91ba06685f
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Date]
+
+	/// Calendar year.
+	column Year
+		dataType: int64
+		formatString: 0
+		lineageTag: d9cb7d4e-9410-5844-85f5-e0c3e20e2674
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Year]
+
+	/// Month of the year, 1 to 12. Sorts the Month column.
+	column 'Month Number'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: fd25f707-1807-53d5-9561-a8aeb963af22
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Month Number]
+
+	/// Month name, three letters.
+	column Month
+		dataType: string
+		lineageTag: 6918ea90-e78d-5615-ac16-4cfdf93eeef8
+		sortByColumn: 'Month Number'
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Month]
+
+	/// Year times 100 plus month. Sorts the Year Month column.
+	column 'Year Month Number'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 9b237c10-3e02-5b1b-b38a-91aa1074e11a
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Year Month Number]
+
+	/// Year and month as yyyy-MM.
+	column 'Year Month'
+		dataType: string
+		lineageTag: 5344454a-24ab-5f47-b96b-9d0d849ccdf3
+		sortByColumn: 'Year Month Number'
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Year Month]
+
+	/// Year times 10 plus quarter. Sorts the Year Quarter column.
+	column 'Year Quarter Number'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: b85aea52-db03-5923-a47a-5f917f259c59
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Year Quarter Number]
+
+	/// Year and quarter, for example 2013 Q4.
+	column 'Year Quarter'
+		dataType: string
+		lineageTag: ab762412-b1a0-5146-8953-fb7a1e2c436a
+		sortByColumn: 'Year Quarter Number'
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Year Quarter]
+
+	/// Fiscal year ends in June and is named by the year it ends.
+	column 'Fiscal Year'
+		dataType: int64
+		formatString: 0
+		lineageTag: 7cd93359-f1f3-567f-87dc-4f2140a51f0e
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Fiscal Year]
+
+	/// True for the 12 months the budget covers.
+	column 'In Budget Window'
+		dataType: boolean
+		lineageTag: c0395bcf-633b-55c7-b7be-efe1667983ee
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [In Budget Window]
+
+	partition Date = calculated
+		mode: import
+		source =
+				ADDCOLUMNS (
+				    CALENDAR ( DATE ( 2010, 12, 1 ), DATE ( 2013, 12, 31 ) ),
+				    "Year", YEAR ( [Date] ),
+				    "Month Number", MONTH ( [Date] ),
+				    "Month", FORMAT ( [Date], "MMM" ),
+				    "Year Month Number", YEAR ( [Date] ) * 100 + MONTH ( [Date] ),
+				    "Year Month", FORMAT ( [Date], "yyyy-MM" ),
+				    "Year Quarter Number", YEAR ( [Date] ) * 10 + QUARTER ( [Date] ),
+				    "Year Quarter", FORMAT ( [Date], "yyyy" ) & " Q" & QUARTER ( [Date] ),
+				    "Fiscal Year", YEAR ( [Date] ) + IF ( MONTH ( [Date] ) >= 7, 1, 0 ),
+				    "In Budget Window", [Date] >= DATE ( 2010, 12, 1 ) && [Date] <= DATE ( 2011, 11, 30 )
+				)

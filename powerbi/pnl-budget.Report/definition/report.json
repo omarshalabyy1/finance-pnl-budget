@@ -1,0 +1,95 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/report/3.4.0/schema.json",
+  "themeCollection": {
+    "baseTheme": {
+      "name": "CY26SU09",
+      "reportVersionAtImport": {
+        "visual": "2.4.0",
+        "report": "3.0.0",
+        "page": "2.3.0"
+      },
+      "type": "SharedResources"
+    },
+    "customTheme": {
+      "name": "FinanceTheme.json",
+      "reportVersionAtImport": {
+        "visual": "2.4.0",
+        "report": "3.0.0",
+        "page": "2.3.0"
+      },
+      "type": "RegisteredResources"
+    }
+  },
+  "objects": {
+    "outspacePane": [
+      {
+        "properties": {
+          "expanded": {
+            "expr": {
+              "Literal": {
+                "Value": "false"
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "resourcePackages": [
+    {
+      "name": "SharedResources",
+      "type": "SharedResources",
+      "items": [
+        {
+          "name": "CY26SU09",
+          "path": "BaseThemes/CY26SU09.json",
+          "type": "BaseTheme"
+        }
+      ]
+    },
+    {
+      "name": "RegisteredResources",
+      "type": "RegisteredResources",
+      "items": [
+        {
+          "name": "bg_pg00Home.png",
+          "path": "bg_pg00Home.png",
+          "type": "Image"
+        },
+        {
+          "name": "bg_pg01Profit.png",
+          "path": "bg_pg01Profit.png",
+          "type": "Image"
+        },
+        {
+          "name": "bg_pg02Budget.png",
+          "path": "bg_pg02Budget.png",
+          "type": "Image"
+        },
+        {
+          "name": "bg_pg03Departments.png",
+          "path": "bg_pg03Departments.png",
+          "type": "Image"
+        },
+        {
+          "name": "bg_pg04Trend.png",
+          "path": "bg_pg04Trend.png",
+          "type": "Image"
+        },
+        {
+          "name": "FinanceTheme.json",
+          "path": "FinanceTheme.json",
+          "type": "CustomTheme"
+        }
+      ]
+    }
+  ],
+  "settings": {
+    "useStylableVisualContainerHeader": true,
+    "defaultFilterActionIsDataFilter": true,
+    "defaultDrillFilterOtherVisuals": true,
+    "allowChangeFilterTypes": true,
+    "useEnhancedTooltips": true
+  },
+  "linguisticSchemaSyncVersion": 2
+}

@@ -1,0 +1,152 @@
+{
+ "fact_rows": 29842,
+ "fact_fingerprint_sha256": "63f6c54fea72c171a62695bcf5241a1ded23e41cafe31282192a43f37cbd5bc6",
+ "statement_actual_all_months": {
+  "Net Sales": 103072498.59,
+  "Cost of Sales": -32651198.98,
+  "Operating Expenses": -42547825.2,
+  "Other Income and Expense": 50937.46,
+  "Taxes": -7243791.01,
+  "Gross Margin": 70421299.61,
+  "Operating Profit": 27873474.41,
+  "Net Income": 20680620.86
+ },
+ "statement_budget_all_months": {
+  "Net Sales": 24161650.0,
+  "Cost of Sales": -8356700.0,
+  "Operating Expenses": -7507200.0,
+  "Other Income and Expense": 0.0,
+  "Taxes": 0.0,
+  "Gross Margin": 15804950.0,
+  "Operating Profit": 8297750.0,
+  "Net Income": 8297750.0
+ },
+ "statement_actual_by_year": {
+  "2011": {
+   "Net Sales": 24246689.54,
+   "Cost of Sales": -8006174.63,
+   "Operating Expenses": -8933709.81,
+   "Other Income and Expense": 19025.61,
+   "Taxes": -1863762.18,
+   "Gross Margin": 16240514.91,
+   "Operating Profit": 7306805.1,
+   "Net Income": 5462068.53
+  },
+  "2012": {
+   "Net Sales": 35298263.43,
+   "Cost of Sales": -10725214.82,
+   "Operating Expenses": -14750839.5,
+   "Other Income and Expense": 14314.14,
+   "Taxes": -2921485.87,
+   "Gross Margin": 24573048.61,
+   "Operating Profit": 9822209.11,
+   "Net Income": 6915037.38
+  },
+  "2013": {
+   "Net Sales": 42856930.86,
+   "Cost of Sales": -13652048.32,
+   "Operating Expenses": -18251386.64,
+   "Other Income and Expense": 16898.44,
+   "Taxes": -2418893.82,
+   "Gross Margin": 29204882.54,
+   "Operating Profit": 10953495.9,
+   "Net Income": 8551500.52
+  }
+ },
+ "net_sales_by_region_2013": {
+  "Europe": 6441397.95,
+  "North America": 33090061.65,
+  "Pacific": 3325471.26
+ },
+ "net_sales_by_organization_2013": {
+  "Australia": 3325471.26,
+  "Canadian Division": 9608984.65,
+  "Central Division": 4462176.0,
+  "France": 4106954.31,
+  "Germany": 2334443.64,
+  "Northeast Division": 3556940.0,
+  "Northwest Division": 5285981.0,
+  "Southeast Division": 2646634.0,
+  "Southwest Division": 7529346.0
+ },
+ "opex_by_department_2013": {
+  "Corporate": -7383401.75,
+  "Executive General and Administration": -1637217.47,
+  "Inventory Management": -711531.92,
+  "Manufacturing": -535869.62,
+  "Quality Assurance": -258125.12,
+  "Research and Development": -7468922.96,
+  "Sales and Marketing": -256317.8
+ },
+ "opex_by_department_2012": {
+  "Corporate": -6265388.49,
+  "Executive General and Administration": -1020369.47,
+  "Inventory Management": -609127.46,
+  "Manufacturing": -462459.92,
+  "Quality Assurance": -249906.72,
+  "Research and Development": -5893985.14,
+  "Sales and Marketing": -249602.3
+ },
+ "opex_by_group_2013": {
+  "Commissions": -1413457.8,
+  "Depreciation": -627784.88,
+  "Labor Expenses": -14396885.71,
+  "Marketing": -109936.31,
+  "Office Supplies": -111988.16,
+  "Other Expenses": -71043.54,
+  "Professional Services": -115677.52,
+  "Rent": -238773.82,
+  "Telephone and Utilities": -679872.46,
+  "Travel Expenses": -485966.44
+ },
+ "opex_by_organization_2013": {
+  "Australia": -1545801.21,
+  "Canadian Division": -3326878.1,
+  "Central Division": -1826237.9,
+  "France": -1845042.66,
+  "Germany": -1099816.57,
+  "Northeast Division": -2173110.5,
+  "Northwest Division": -2327771.8,
+  "Southeast Division": -1708260.0,
+  "Southwest Division": -2398467.9
+ },
+ "budget_net_sales_by_organization": {
+  "Canadian Division": 6376000.0,
+  "Central Division": 3480350.0,
+  "Northeast Division": 2364100.0,
+  "Northwest Division": 3025100.0,
+  "Southeast Division": 3545100.0,
+  "Southwest Division": 5371000.0
+ },
+ "old_table_rows": {
+  "fact_pl": 29842,
+  "dim_account": 35,
+  "dim_organization": 9,
+  "dim_department": 7,
+  "dim_scenario": 2,
+  "dim_pl_line": 8
+ },
+ "budget_window_like_for_like": {
+  "actual_in_scope": {
+   "Net Sales": 21821826.43,
+   "Cost of Sales": -7398906.58,
+   "Operating Expenses": -8329775.7,
+   "Other Income and Expense": 0.0,
+   "Taxes": 0.0,
+   "Gross Margin": 14422919.85,
+   "Operating Profit": 6093144.15,
+   "Net Income": 6093144.15
+  },
+  "budget": {
+   "Net Sales": 24161650.0,
+   "Cost of Sales": -8356700.0,
+   "Operating Expenses": -7507200.0,
+   "Other Income and Expense": 0.0,
+   "Taxes": 0.0,
+   "Gross Margin": 15804950.0,
+   "Operating Profit": 8297750.0,
+   "Net Income": 8297750.0
+  },
+  "actual_in_window_outside_scope_operating_profit": -8416.89
+ }
+}

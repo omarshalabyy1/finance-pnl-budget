@@ -1,0 +1,66 @@
+/// Divisions and countries that book the amounts. Each carries its organization group, region and currency.
+table Organization
+	lineageTag: 4f610b80-52ae-54a6-a2f0-da99e4f6d9ca
+
+	/// Surrogate key of the organization (division, country or operation that books the amount).
+	column 'Organization Key'
+		dataType: int64
+		isKey
+		isHidden
+		formatString: 0
+		lineageTag: f10a93c5-3f0b-5ddb-bd81-bcf0ef20257f
+		summarizeBy: none
+		sourceColumn: Organization Key
+
+	/// Division or country that books the amount, for example Northeast Division or France.
+	column Organization
+		dataType: string
+		lineageTag: c932a8fe-3ef6-5f53-925f-7cc77151510d
+		summarizeBy: none
+		sourceColumn: Organization
+
+	/// Operation the organization sits under, for example USA Operations. Canadian Division, France, Germany and Australia sit directly under their region and repeat their own name.
+	column 'Organization Group'
+		dataType: string
+		lineageTag: f162b3fe-5569-58f0-a028-19a2d1cd2633
+		summarizeBy: none
+		sourceColumn: Organization Group
+
+	/// North America, Europe or Pacific.
+	column Region
+		dataType: string
+		lineageTag: 31ae3c53-b981-5511-bc49-729aeccb4895
+		summarizeBy: none
+		sourceColumn: Region
+
+	/// Three-letter ISO code, for example USD.
+	column 'Currency Code'
+		dataType: string
+		lineageTag: 9eb11eb6-f105-5bd8-a046-cceb82d73b2e
+		summarizeBy: none
+		sourceColumn: Currency Code
+
+	/// Currency the organization is set up in. The source does not say whether the fact amounts are already converted, so the report shows them as stored.
+	column Currency
+		dataType: string
+		lineageTag: 8db801d2-09c8-5192-b01b-218d6301a9bc
+		summarizeBy: none
+		sourceColumn: Currency
+
+	/// Yes when the budget has lines for this division.
+	column Budgeted
+		dataType: string
+		lineageTag: 46588131-ae2d-5dc0-84fc-bf349df35b37
+		summarizeBy: none
+		sourceColumn: Budgeted
+
+	partition Organization = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(OutputFolder & "dim_organization.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {{"organization_key", Int64.Type}, {"organization", type text}, {"organization_group", type text}, {"region", type text}, {"currency_code", type text}, {"currency", type text}, {"budgeted", type text}}, "en-US"),
+				    Renamed = Table.RenameColumns(Typed, {{"organization_key", "Organization Key"}, {"organization", "Organization"}, {"organization_group", "Organization Group"}, {"region", "Region"}, {"currency_code", "Currency Code"}, {"currency", "Currency"}, {"budgeted", "Budgeted"}})
+				in
+				    Renamed

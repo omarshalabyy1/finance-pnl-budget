@@ -1,0 +1,19 @@
+relationship 15f7c0f5-f6d2-557f-a975-a868e6b3e5b0
+	fromColumn: 'Profit and Loss'.Month
+	toColumn: Date.Date
+
+relationship e85abacd-9aab-596d-9585-59b3d03dd819
+	fromColumn: 'Profit and Loss'.'Account Key'
+	toColumn: Account.'Account Key'
+
+relationship 25303d17-4f8b-5936-92f7-b42560d3d016
+	fromColumn: 'Profit and Loss'.'Organization Key'
+	toColumn: Organization.'Organization Key'
+
+relationship 4f40153e-c4fe-5817-aad9-a8581dd0ae09
+	fromColumn: 'Profit and Loss'.'Department Key'
+	toColumn: Department.'Department Key'
+
+relationship 3dc1bebd-1da5-5235-9963-0efa6e7fb618
+	fromColumn: 'Profit and Loss'.'Scenario Key'
+	toColumn: Scenario.'Scenario Key'

@@ -1,0 +1,537 @@
+// Every measure of the model. Written by build_pbip.py from powerbi/measures.py; edit that file, not this one.
+
+// ===== Display folder: Building blocks
+
+// Signed amount: income counts plus and costs minus, so every subtotal adds up. Scenario is not chosen here. Format: #,0
+Amount =
+SUM ( 'Profit and Loss'[Signed Amount] )
+
+// Signed amount of the Net Sales section, any scenario. Format: #,0
+Net Sales Amt =
+CALCULATE ( [Amount], Account[Section] = "Net Sales" )
+
+// Signed amount of the Cost of Sales section, any scenario. Format: #,0
+Cost of Sales Amt =
+CALCULATE ( [Amount], Account[Section] = "Cost of Sales" )
+
+// Signed amount of the Operating Expenses section, any scenario. Format: #,0
+Operating Expenses Amt =
+CALCULATE ( [Amount], Account[Section] = "Operating Expenses" )
+
+// Signed amount of the Other Income and Expense section, any scenario. Format: #,0
+Other Income and Expense Amt =
+CALCULATE ( [Amount], Account[Section] = "Other Income and Expense" )
+
+// Signed amount of the Taxes section, any scenario. Format: #,0
+Taxes Amt =
+CALCULATE ( [Amount], Account[Section] = "Taxes" )
+
+// Net sales plus cost of sales (cost is negative). Format: #,0
+Gross Margin Amt =
+[Net Sales Amt] + [Cost of Sales Amt]
+
+// Gross margin plus operating expenses (negative). Format: #,0
+Operating Profit Amt =
+[Gross Margin Amt] + [Operating Expenses Amt]
+
+// Operating profit plus other income and expense plus taxes (negative). Format: #,0
+Net Income Amt =
+[Operating Profit Amt] + [Other Income and Expense Amt] + [Taxes Amt]
+
+// The amount for the profit and loss line on the current row of the statement table. Format: #,0
+Line Amt =
+SWITCH (
+    SELECTEDVALUE ( 'Statement Line'[Line] ),
+    "Net Sales", [Net Sales Amt],
+    "Cost of Sales", [Cost of Sales Amt],
+    "Gross Margin", [Gross Margin Amt],
+    "Operating Expenses", [Operating Expenses Amt],
+    "Operating Profit", [Operating Profit Amt],
+    "Other Income and Expense", [Other Income and Expense Amt],
+    "Taxes", [Taxes Amt],
+    "Net Income", [Net Income Amt]
+)
+
+// ===== Display folder: Actual
+
+// Net Sales, actual, signed (costs are negative). Format: #,0
+Net Sales =
+CALCULATE ( [Net Sales Amt], Scenario[Scenario] = "Actual" )
+
+// Cost of Sales, actual, signed (costs are negative). Format: #,0
+Cost of Sales =
+CALCULATE ( [Cost of Sales Amt], Scenario[Scenario] = "Actual" )
+
+// Operating Expenses, actual, signed (costs are negative). Format: #,0
+Operating Expenses =
+CALCULATE ( [Operating Expenses Amt], Scenario[Scenario] = "Actual" )
+
+// Gross Margin, actual, signed (costs are negative). Format: #,0
+Gross Margin =
+CALCULATE ( [Gross Margin Amt], Scenario[Scenario] = "Actual" )
+
+// Operating Profit, actual, signed (costs are negative). Format: #,0
+Operating Profit =
+CALCULATE ( [Operating Profit Amt], Scenario[Scenario] = "Actual" )
+
+// Other Income and Expense, actual, signed (costs are negative). Format: #,0
+Other Income and Expense =
+CALCULATE ( [Other Income and Expense Amt], Scenario[Scenario] = "Actual" )
+
+// Taxes, actual, signed (costs are negative). Format: #,0
+Taxes =
+CALCULATE ( [Taxes Amt], Scenario[Scenario] = "Actual" )
+
+// Net Income, actual, signed (costs are negative). Format: #,0
+Net Income =
+CALCULATE ( [Net Income Amt], Scenario[Scenario] = "Actual" )
+
+// Salaries, payroll taxes and employee benefits, actual. Format: #,0
+Labor Expenses =
+CALCULATE ( [Operating Expenses], Account[Account Group] = "Labor Expenses" )
+
+// Gross margin as a share of net sales. Format: 0.0%
+Gross Margin % =
+DIVIDE ( [Gross Margin], [Net Sales] )
+
+// Operating profit as a share of net sales. Format: 0.0%
+Operating Margin % =
+DIVIDE ( [Operating Profit], [Net Sales] )
+
+// Operating expenses as a share of net sales. Format: 0.0%
+Opex % of Net Sales =
+DIVIDE ( -[Operating Expenses], [Net Sales] )
+
+// Share of operating expenses that is labor. Format: 0.0%
+Labor % of Opex =
+DIVIDE ( [Labor Expenses], [Operating Expenses] )
+
+// Actual amount for the statement line. Format: #,0;-#,0
+Line Actual =
+CALCULATE ( [Line Amt], Scenario[Scenario] = "Actual" )
+
+// Operating expenses as a positive cost, for bars and tables. Format: #,0
+Operating Expenses Cost =
+-[Operating Expenses]
+
+// ===== Display folder: Prior year
+
+// Net Sales for the same period one year earlier. Format: #,0
+Net Sales PY =
+CALCULATE ( [Net Sales], SAMEPERIODLASTYEAR ( 'Date'[Date] ) )
+
+// Gross Margin for the same period one year earlier. Format: #,0
+Gross Margin PY =
+CALCULATE ( [Gross Margin], SAMEPERIODLASTYEAR ( 'Date'[Date] ) )
+
+// Operating Expenses for the same period one year earlier. Format: #,0
+Operating Expenses PY =
+CALCULATE ( [Operating Expenses], SAMEPERIODLASTYEAR ( 'Date'[Date] ) )
+
+// Labor Expenses for the same period one year earlier. Format: #,0
+Labor Expenses PY =
+CALCULATE ( [Labor Expenses], SAMEPERIODLASTYEAR ( 'Date'[Date] ) )
+
+// Operating Profit for the same period one year earlier. Format: #,0
+Operating Profit PY =
+CALCULATE ( [Operating Profit], SAMEPERIODLASTYEAR ( 'Date'[Date] ) )
+
+// Net Income for the same period one year earlier. Format: #,0
+Net Income PY =
+CALCULATE ( [Net Income], SAMEPERIODLASTYEAR ( 'Date'[Date] ) )
+
+// Operating expenses as a positive cost, one year earlier. Format: #,0
+Operating Expenses Cost PY =
+-[Operating Expenses PY]
+
+// Change in operating cost against last year. Positive means costs rose. Format: +0.0%;-0.0%;0.0%
+Operating Expenses Cost vs PY % =
+DIVIDE ( [Operating Expenses Cost] - [Operating Expenses Cost PY], [Operating Expenses Cost PY] )
+
+// Gross margin % one year earlier. Format: 0.0%
+Gross Margin % PY =
+DIVIDE ( [Gross Margin PY], [Net Sales PY] )
+
+// Operating expenses as a share of net sales, one year earlier. Format: 0.0%
+Opex % of Net Sales PY =
+DIVIDE ( -[Operating Expenses PY], [Net Sales PY] )
+
+// Statement line for the same period one year earlier. Format: #,0;-#,0
+Line PY =
+CALCULATE ( [Line Actual], SAMEPERIODLASTYEAR ( 'Date'[Date] ) )
+
+// Change against last year, as a share of last year. Positive is better because costs are negative. Format: +0.0%;-0.0%;0.0%
+Line vs PY % =
+DIVIDE ( [Line Actual] - [Line PY], ABS ( [Line PY] ) )
+
+// ===== Display folder: Budget
+
+// Budget amount. The budget covers one 12-month window, six divisions and 28 accounts. Format: #,0
+Amount Budget =
+CALCULATE ( [Amount], Scenario[Scenario] = "Budget" )
+
+// Actual amount for the same months, divisions and accounts the budget covers, so the comparison is like for like. Format: #,0
+Amount in Budget Scope =
+CALCULATE ( [Amount], Scenario[Scenario] = "Actual", Account[Budgeted] = "Yes", Organization[Budgeted] = "Yes", 'Date'[In Budget Window] = TRUE () )
+
+// Actual minus budget on signed amounts: positive is better (more income or less cost). Format: +#,0;-#,0;0
+Variance to Budget =
+IF ( ISBLANK ( [Amount Budget] ), BLANK (), [Amount in Budget Scope] - [Amount Budget] )
+
+// Variance as a share of the budget. Format: +0.0%;-0.0%;0.0%
+Variance to Budget % =
+DIVIDE ( [Variance to Budget], ABS ( [Amount Budget] ) )
+
+// Net Sales, actual, for the budgeted months, divisions and accounts. Format: #,0
+Net Sales (Budget Scope) =
+CALCULATE ( [Net Sales Amt], Scenario[Scenario] = "Actual", Account[Budgeted] = "Yes", Organization[Budgeted] = "Yes", 'Date'[In Budget Window] = TRUE () )
+
+// Net Sales in the budget. Format: #,0
+Net Sales Budget =
+CALCULATE ( [Net Sales Amt], Scenario[Scenario] = "Budget" )
+
+// Cost of Sales, actual, for the budgeted months, divisions and accounts. Format: #,0
+Cost of Sales (Budget Scope) =
+CALCULATE ( [Cost of Sales Amt], Scenario[Scenario] = "Actual", Account[Budgeted] = "Yes", Organization[Budgeted] = "Yes", 'Date'[In Budget Window] = TRUE () )
+
+// Cost of Sales in the budget. Format: #,0
+Cost of Sales Budget =
+CALCULATE ( [Cost of Sales Amt], Scenario[Scenario] = "Budget" )
+
+// Operating Expenses, actual, for the budgeted months, divisions and accounts. Format: #,0
+Operating Expenses (Budget Scope) =
+CALCULATE ( [Operating Expenses Amt], Scenario[Scenario] = "Actual", Account[Budgeted] = "Yes", Organization[Budgeted] = "Yes", 'Date'[In Budget Window] = TRUE () )
+
+// Operating Expenses in the budget. Format: #,0
+Operating Expenses Budget =
+CALCULATE ( [Operating Expenses Amt], Scenario[Scenario] = "Budget" )
+
+// Operating Profit, actual, for the budgeted months, divisions and accounts. Format: #,0
+Operating Profit (Budget Scope) =
+CALCULATE ( [Operating Profit Amt], Scenario[Scenario] = "Actual", Account[Budgeted] = "Yes", Organization[Budgeted] = "Yes", 'Date'[In Budget Window] = TRUE () )
+
+// Operating Profit in the budget. Format: #,0
+Operating Profit Budget =
+CALCULATE ( [Operating Profit Amt], Scenario[Scenario] = "Budget" )
+
+// Actual for the statement line, budget scope. Format: #,0;-#,0
+Line Actual (Budget Scope) =
+CALCULATE ( [Line Amt], Scenario[Scenario] = "Actual", Account[Budgeted] = "Yes", Organization[Budgeted] = "Yes", 'Date'[In Budget Window] = TRUE () )
+
+// Budget for the statement line. Format: #,0;-#,0
+Line Budget =
+CALCULATE ( [Line Amt], Scenario[Scenario] = "Budget" )
+
+// Actual minus budget for the statement line. Format: +#,0;-#,0;0
+Line Variance =
+IF ( ISBLANK ( [Line Budget] ), BLANK (), [Line Actual (Budget Scope)] - [Line Budget] )
+
+// Line variance as a share of the budget. Format: +0.0%;-0.0%;0.0%
+Line Variance % =
+DIVIDE ( [Line Variance], ABS ( [Line Budget] ) )
+
+// ===== Display folder: Last 12 months
+
+// Net Sales over the 12 months ending with the last month in view. Format: #,0
+Net Sales L12M =
+CALCULATE ( [Net Sales], DATESINPERIOD ( 'Date'[Date], MAX ( 'Date'[Date] ), -12, MONTH ) )
+
+// Net Sales over the 12 months before that. Format: #,0
+Net Sales Prior L12M =
+CALCULATE ( [Net Sales L12M], SAMEPERIODLASTYEAR ( 'Date'[Date] ) )
+
+// Operating Profit over the 12 months ending with the last month in view. Format: #,0
+Operating Profit L12M =
+CALCULATE ( [Operating Profit], DATESINPERIOD ( 'Date'[Date], MAX ( 'Date'[Date] ), -12, MONTH ) )
+
+// Operating Profit over the 12 months before that. Format: #,0
+Operating Profit Prior L12M =
+CALCULATE ( [Operating Profit L12M], SAMEPERIODLASTYEAR ( 'Date'[Date] ) )
+
+// Net Income over the 12 months ending with the last month in view. Format: #,0
+Net Income L12M =
+CALCULATE ( [Net Income], DATESINPERIOD ( 'Date'[Date], MAX ( 'Date'[Date] ), -12, MONTH ) )
+
+// Net Income over the 12 months before that. Format: #,0
+Net Income Prior L12M =
+CALCULATE ( [Net Income L12M], SAMEPERIODLASTYEAR ( 'Date'[Date] ) )
+
+// Operating margin over the last 12 months. Format: 0.0%
+Operating Margin % L12M =
+DIVIDE ( [Operating Profit L12M], [Net Sales L12M] )
+
+// Operating margin over the 12 months before that. Format: 0.0%
+Operating Margin % Prior L12M =
+DIVIDE ( [Operating Profit Prior L12M], [Net Sales Prior L12M] )
+
+// ===== Display folder: KPI deltas
+
+// Change of Net Sales against prior year as a share of the earlier value. Format: +0.0%;-0.0%;0.0%
+Net Sales vs prior year =
+DIVIDE ( [Net Sales] - [Net Sales PY], ABS ( [Net Sales PY] ) )
+
+// Badge on the Net Sales card: arrow and change against prior year.
+Net Sales vs prior year Label =
+VAR Change = [Net Sales vs prior year]
+RETURN
+    IF ( ISBLANK ( Change ), "No data", IF ( Change >= 0, "▲ ", "▼ " ) & FORMAT ( ABS ( [Net Sales vs prior year] ), "0.0%" ) )
+
+// Colour of that text: green when Net Sales moved the right way, red when not.
+Net Sales vs prior year Colour =
+IF ( ISBLANK ( [Net Sales vs prior year] ), "#5B6B7A", IF ( [Net Sales vs prior year] >= 0, "#2E9E6B", "#C2410C" ) )
+
+// Light background of the badge, to match the text colour.
+Net Sales vs prior year Background =
+IF ( ISBLANK ( [Net Sales vs prior year] ), "#EEF1F4", IF ( [Net Sales vs prior year] >= 0, "#E6F4EC", "#FBEAE2" ) )
+
+// Change of Operating Profit against prior year as a share of the earlier value. Format: +0.0%;-0.0%;0.0%
+Operating Profit vs prior year =
+DIVIDE ( [Operating Profit] - [Operating Profit PY], ABS ( [Operating Profit PY] ) )
+
+// Badge on the Operating Profit card: arrow and change against prior year.
+Operating Profit vs prior year Label =
+VAR Change = [Operating Profit vs prior year]
+RETURN
+    IF ( ISBLANK ( Change ), "No data", IF ( Change >= 0, "▲ ", "▼ " ) & FORMAT ( ABS ( [Operating Profit vs prior year] ), "0.0%" ) )
+
+// Colour of that text: green when Operating Profit moved the right way, red when not.
+Operating Profit vs prior year Colour =
+IF ( ISBLANK ( [Operating Profit vs prior year] ), "#5B6B7A", IF ( [Operating Profit vs prior year] >= 0, "#2E9E6B", "#C2410C" ) )
+
+// Light background of the badge, to match the text colour.
+Operating Profit vs prior year Background =
+IF ( ISBLANK ( [Operating Profit vs prior year] ), "#EEF1F4", IF ( [Operating Profit vs prior year] >= 0, "#E6F4EC", "#FBEAE2" ) )
+
+// Change of Net Income against prior year as a share of the earlier value. Format: +0.0%;-0.0%;0.0%
+Net Income vs prior year =
+DIVIDE ( [Net Income] - [Net Income PY], ABS ( [Net Income PY] ) )
+
+// Badge on the Net Income card: arrow and change against prior year.
+Net Income vs prior year Label =
+VAR Change = [Net Income vs prior year]
+RETURN
+    IF ( ISBLANK ( Change ), "No data", IF ( Change >= 0, "▲ ", "▼ " ) & FORMAT ( ABS ( [Net Income vs prior year] ), "0.0%" ) )
+
+// Colour of that text: green when Net Income moved the right way, red when not.
+Net Income vs prior year Colour =
+IF ( ISBLANK ( [Net Income vs prior year] ), "#5B6B7A", IF ( [Net Income vs prior year] >= 0, "#2E9E6B", "#C2410C" ) )
+
+// Light background of the badge, to match the text colour.
+Net Income vs prior year Background =
+IF ( ISBLANK ( [Net Income vs prior year] ), "#EEF1F4", IF ( [Net Income vs prior year] >= 0, "#E6F4EC", "#FBEAE2" ) )
+
+// Change of Operating Expenses against prior year as a share of the earlier value. Format: +0.0%;-0.0%;0.0%
+Operating Expenses vs prior year =
+DIVIDE ( [Operating Expenses] - [Operating Expenses PY], ABS ( [Operating Expenses PY] ) )
+
+// Badge on the Operating Expenses card: arrow and change against prior year.
+Operating Expenses vs prior year Label =
+VAR Change = [Operating Expenses vs prior year]
+RETURN
+    IF ( ISBLANK ( Change ), "No data", IF ( Change >= 0, "▲ ", "▼ " ) & FORMAT ( ABS ( [Operating Expenses vs prior year] ), "0.0%" ) )
+
+// Colour of that text: green when Operating Expenses moved the right way, red when not.
+Operating Expenses vs prior year Colour =
+IF ( ISBLANK ( [Operating Expenses vs prior year] ), "#5B6B7A", IF ( [Operating Expenses vs prior year] >= 0, "#2E9E6B", "#C2410C" ) )
+
+// Light background of the badge, to match the text colour.
+Operating Expenses vs prior year Background =
+IF ( ISBLANK ( [Operating Expenses vs prior year] ), "#EEF1F4", IF ( [Operating Expenses vs prior year] >= 0, "#E6F4EC", "#FBEAE2" ) )
+
+// Change of Labor Expenses against prior year as a share of the earlier value. Format: +0.0%;-0.0%;0.0%
+Labor Expenses vs prior year =
+DIVIDE ( [Labor Expenses] - [Labor Expenses PY], ABS ( [Labor Expenses PY] ) )
+
+// Badge on the Labor Expenses card: arrow and change against prior year.
+Labor Expenses vs prior year Label =
+VAR Change = [Labor Expenses vs prior year]
+RETURN
+    IF ( ISBLANK ( Change ), "No data", IF ( Change >= 0, "▲ ", "▼ " ) & FORMAT ( ABS ( [Labor Expenses vs prior year] ), "0.0%" ) )
+
+// Colour of that text: green when Labor Expenses moved the right way, red when not.
+Labor Expenses vs prior year Colour =
+IF ( ISBLANK ( [Labor Expenses vs prior year] ), "#5B6B7A", IF ( [Labor Expenses vs prior year] >= 0, "#2E9E6B", "#C2410C" ) )
+
+// Light background of the badge, to match the text colour.
+Labor Expenses vs prior year Background =
+IF ( ISBLANK ( [Labor Expenses vs prior year] ), "#EEF1F4", IF ( [Labor Expenses vs prior year] >= 0, "#E6F4EC", "#FBEAE2" ) )
+
+// Change of Gross Margin % against prior year, in percentage points. Format: +0.0%;-0.0%;0.0%
+Gross Margin % vs prior year =
+[Gross Margin %] - [Gross Margin % PY]
+
+// Badge on the Gross Margin % card: arrow and change against prior year.
+Gross Margin % vs prior year Label =
+VAR Change = [Gross Margin % vs prior year]
+RETURN
+    IF ( ISBLANK ( Change ), "No data", IF ( Change >= 0, "▲ ", "▼ " ) & FORMAT ( ABS ( [Gross Margin % vs prior year] ) * 100, "0.0" ) & " pts" )
+
+// Colour of that text: green when Gross Margin % moved the right way, red when not.
+Gross Margin % vs prior year Colour =
+IF ( ISBLANK ( [Gross Margin % vs prior year] ), "#5B6B7A", IF ( [Gross Margin % vs prior year] >= 0, "#2E9E6B", "#C2410C" ) )
+
+// Light background of the badge, to match the text colour.
+Gross Margin % vs prior year Background =
+IF ( ISBLANK ( [Gross Margin % vs prior year] ), "#EEF1F4", IF ( [Gross Margin % vs prior year] >= 0, "#E6F4EC", "#FBEAE2" ) )
+
+// Change of Opex % of Net Sales against prior year, in percentage points. Format: +0.0%;-0.0%;0.0%
+Opex % of Net Sales vs prior year =
+[Opex % of Net Sales] - [Opex % of Net Sales PY]
+
+// Badge on the Opex % of Net Sales card: arrow and change against prior year.
+Opex % of Net Sales vs prior year Label =
+VAR Change = [Opex % of Net Sales vs prior year]
+RETURN
+    IF ( ISBLANK ( Change ), "No data", IF ( Change >= 0, "▲ ", "▼ " ) & FORMAT ( ABS ( [Opex % of Net Sales vs prior year] ) * 100, "0.0" ) & " pts" )
+
+// Colour of that text: green when Opex % of Net Sales moved the right way, red when not.
+Opex % of Net Sales vs prior year Colour =
+IF ( ISBLANK ( [Opex % of Net Sales vs prior year] ), "#5B6B7A", IF ( [Opex % of Net Sales vs prior year] <= 0, "#2E9E6B", "#C2410C" ) )
+
+// Light background of the badge, to match the text colour.
+Opex % of Net Sales vs prior year Background =
+IF ( ISBLANK ( [Opex % of Net Sales vs prior year] ), "#EEF1F4", IF ( [Opex % of Net Sales vs prior year] <= 0, "#E6F4EC", "#FBEAE2" ) )
+
+// Change of Net Sales (Budget Scope) against budget as a share of the earlier value. Format: +0.0%;-0.0%;0.0%
+Net Sales (Budget Scope) vs budget =
+DIVIDE ( [Net Sales (Budget Scope)] - [Net Sales Budget], ABS ( [Net Sales Budget] ) )
+
+// Badge on the Net Sales (Budget Scope) card: arrow and change against budget.
+Net Sales (Budget Scope) vs budget Label =
+VAR Change = [Net Sales (Budget Scope) vs budget]
+RETURN
+    IF ( ISBLANK ( Change ), "No data", IF ( Change >= 0, "▲ ", "▼ " ) & FORMAT ( ABS ( [Net Sales (Budget Scope) vs budget] ), "0.0%" ) )
+
+// Colour of that text: green when Net Sales (Budget Scope) moved the right way, red when not.
+Net Sales (Budget Scope) vs budget Colour =
+IF ( ISBLANK ( [Net Sales (Budget Scope) vs budget] ), "#5B6B7A", IF ( [Net Sales (Budget Scope) vs budget] >= 0, "#2E9E6B", "#C2410C" ) )
+
+// Light background of the badge, to match the text colour.
+Net Sales (Budget Scope) vs budget Background =
+IF ( ISBLANK ( [Net Sales (Budget Scope) vs budget] ), "#EEF1F4", IF ( [Net Sales (Budget Scope) vs budget] >= 0, "#E6F4EC", "#FBEAE2" ) )
+
+// Change of Cost of Sales (Budget Scope) against budget as a share of the earlier value. Format: +0.0%;-0.0%;0.0%
+Cost of Sales (Budget Scope) vs budget =
+DIVIDE ( [Cost of Sales (Budget Scope)] - [Cost of Sales Budget], ABS ( [Cost of Sales Budget] ) )
+
+// Badge on the Cost of Sales (Budget Scope) card: arrow and change against budget.
+Cost of Sales (Budget Scope) vs budget Label =
+VAR Change = [Cost of Sales (Budget Scope) vs budget]
+RETURN
+    IF ( ISBLANK ( Change ), "No data", IF ( Change >= 0, "▲ ", "▼ " ) & FORMAT ( ABS ( [Cost of Sales (Budget Scope) vs budget] ), "0.0%" ) )
+
+// Colour of that text: green when Cost of Sales (Budget Scope) moved the right way, red when not.
+Cost of Sales (Budget Scope) vs budget Colour =
+IF ( ISBLANK ( [Cost of Sales (Budget Scope) vs budget] ), "#5B6B7A", IF ( [Cost of Sales (Budget Scope) vs budget] >= 0, "#2E9E6B", "#C2410C" ) )
+
+// Light background of the badge, to match the text colour.
+Cost of Sales (Budget Scope) vs budget Background =
+IF ( ISBLANK ( [Cost of Sales (Budget Scope) vs budget] ), "#EEF1F4", IF ( [Cost of Sales (Budget Scope) vs budget] >= 0, "#E6F4EC", "#FBEAE2" ) )
+
+// Change of Operating Expenses (Budget Scope) against budget as a share of the earlier value. Format: +0.0%;-0.0%;0.0%
+Operating Expenses (Budget Scope) vs budget =
+DIVIDE ( [Operating Expenses (Budget Scope)] - [Operating Expenses Budget], ABS ( [Operating Expenses Budget] ) )
+
+// Badge on the Operating Expenses (Budget Scope) card: arrow and change against budget.
+Operating Expenses (Budget Scope) vs budget Label =
+VAR Change = [Operating Expenses (Budget Scope) vs budget]
+RETURN
+    IF ( ISBLANK ( Change ), "No data", IF ( Change >= 0, "▲ ", "▼ " ) & FORMAT ( ABS ( [Operating Expenses (Budget Scope) vs budget] ), "0.0%" ) )
+
+// Colour of that text: green when Operating Expenses (Budget Scope) moved the right way, red when not.
+Operating Expenses (Budget Scope) vs budget Colour =
+IF ( ISBLANK ( [Operating Expenses (Budget Scope) vs budget] ), "#5B6B7A", IF ( [Operating Expenses (Budget Scope) vs budget] >= 0, "#2E9E6B", "#C2410C" ) )
+
+// Light background of the badge, to match the text colour.
+Operating Expenses (Budget Scope) vs budget Background =
+IF ( ISBLANK ( [Operating Expenses (Budget Scope) vs budget] ), "#EEF1F4", IF ( [Operating Expenses (Budget Scope) vs budget] >= 0, "#E6F4EC", "#FBEAE2" ) )
+
+// Change of Operating Profit (Budget Scope) against budget as a share of the earlier value. Format: +0.0%;-0.0%;0.0%
+Operating Profit (Budget Scope) vs budget =
+DIVIDE ( [Operating Profit (Budget Scope)] - [Operating Profit Budget], ABS ( [Operating Profit Budget] ) )
+
+// Badge on the Operating Profit (Budget Scope) card: arrow and change against budget.
+Operating Profit (Budget Scope) vs budget Label =
+VAR Change = [Operating Profit (Budget Scope) vs budget]
+RETURN
+    IF ( ISBLANK ( Change ), "No data", IF ( Change >= 0, "▲ ", "▼ " ) & FORMAT ( ABS ( [Operating Profit (Budget Scope) vs budget] ), "0.0%" ) )
+
+// Colour of that text: green when Operating Profit (Budget Scope) moved the right way, red when not.
+Operating Profit (Budget Scope) vs budget Colour =
+IF ( ISBLANK ( [Operating Profit (Budget Scope) vs budget] ), "#5B6B7A", IF ( [Operating Profit (Budget Scope) vs budget] >= 0, "#2E9E6B", "#C2410C" ) )
+
+// Light background of the badge, to match the text colour.
+Operating Profit (Budget Scope) vs budget Background =
+IF ( ISBLANK ( [Operating Profit (Budget Scope) vs budget] ), "#EEF1F4", IF ( [Operating Profit (Budget Scope) vs budget] >= 0, "#E6F4EC", "#FBEAE2" ) )
+
+// Change of Net Sales L12M against prior 12 months as a share of the earlier value. Format: +0.0%;-0.0%;0.0%
+Net Sales L12M vs prior 12 months =
+DIVIDE ( [Net Sales L12M] - [Net Sales Prior L12M], ABS ( [Net Sales Prior L12M] ) )
+
+// Badge on the Net Sales L12M card: arrow and change against prior 12 months.
+Net Sales L12M vs prior 12 months Label =
+VAR Change = [Net Sales L12M vs prior 12 months]
+RETURN
+    IF ( ISBLANK ( Change ), "No data", IF ( Change >= 0, "▲ ", "▼ " ) & FORMAT ( ABS ( [Net Sales L12M vs prior 12 months] ), "0.0%" ) )
+
+// Colour of that text: green when Net Sales L12M moved the right way, red when not.
+Net Sales L12M vs prior 12 months Colour =
+IF ( ISBLANK ( [Net Sales L12M vs prior 12 months] ), "#5B6B7A", IF ( [Net Sales L12M vs prior 12 months] >= 0, "#2E9E6B", "#C2410C" ) )
+
+// Light background of the badge, to match the text colour.
+Net Sales L12M vs prior 12 months Background =
+IF ( ISBLANK ( [Net Sales L12M vs prior 12 months] ), "#EEF1F4", IF ( [Net Sales L12M vs prior 12 months] >= 0, "#E6F4EC", "#FBEAE2" ) )
+
+// Change of Operating Profit L12M against prior 12 months as a share of the earlier value. Format: +0.0%;-0.0%;0.0%
+Operating Profit L12M vs prior 12 months =
+DIVIDE ( [Operating Profit L12M] - [Operating Profit Prior L12M], ABS ( [Operating Profit Prior L12M] ) )
+
+// Badge on the Operating Profit L12M card: arrow and change against prior 12 months.
+Operating Profit L12M vs prior 12 months Label =
+VAR Change = [Operating Profit L12M vs prior 12 months]
+RETURN
+    IF ( ISBLANK ( Change ), "No data", IF ( Change >= 0, "▲ ", "▼ " ) & FORMAT ( ABS ( [Operating Profit L12M vs prior 12 months] ), "0.0%" ) )
+
+// Colour of that text: green when Operating Profit L12M moved the right way, red when not.
+Operating Profit L12M vs prior 12 months Colour =
+IF ( ISBLANK ( [Operating Profit L12M vs prior 12 months] ), "#5B6B7A", IF ( [Operating Profit L12M vs prior 12 months] >= 0, "#2E9E6B", "#C2410C" ) )
+
+// Light background of the badge, to match the text colour.
+Operating Profit L12M vs prior 12 months Background =
+IF ( ISBLANK ( [Operating Profit L12M vs prior 12 months] ), "#EEF1F4", IF ( [Operating Profit L12M vs prior 12 months] >= 0, "#E6F4EC", "#FBEAE2" ) )
+
+// Change of Net Income L12M against prior 12 months as a share of the earlier value. Format: +0.0%;-0.0%;0.0%
+Net Income L12M vs prior 12 months =
+DIVIDE ( [Net Income L12M] - [Net Income Prior L12M], ABS ( [Net Income Prior L12M] ) )
+
+// Badge on the Net Income L12M card: arrow and change against prior 12 months.
+Net Income L12M vs prior 12 months Label =
+VAR Change = [Net Income L12M vs prior 12 months]
+RETURN
+    IF ( ISBLANK ( Change ), "No data", IF ( Change >= 0, "▲ ", "▼ " ) & FORMAT ( ABS ( [Net Income L12M vs prior 12 months] ), "0.0%" ) )
+
+// Colour of that text: green when Net Income L12M moved the right way, red when not.
+Net Income L12M vs prior 12 months Colour =
+IF ( ISBLANK ( [Net Income L12M vs prior 12 months] ), "#5B6B7A", IF ( [Net Income L12M vs prior 12 months] >= 0, "#2E9E6B", "#C2410C" ) )
+
+// Light background of the badge, to match the text colour.
+Net Income L12M vs prior 12 months Background =
+IF ( ISBLANK ( [Net Income L12M vs prior 12 months] ), "#EEF1F4", IF ( [Net Income L12M vs prior 12 months] >= 0, "#E6F4EC", "#FBEAE2" ) )
+
+// Change of Operating Margin % L12M against prior 12 months, in percentage points. Format: +0.0%;-0.0%;0.0%
+Operating Margin % L12M vs prior 12 months =
+[Operating Margin % L12M] - [Operating Margin % Prior L12M]
+
+// Badge on the Operating Margin % L12M card: arrow and change against prior 12 months.
+Operating Margin % L12M vs prior 12 months Label =
+VAR Change = [Operating Margin % L12M vs prior 12 months]
+RETURN
+    IF ( ISBLANK ( Change ), "No data", IF ( Change >= 0, "▲ ", "▼ " ) & FORMAT ( ABS ( [Operating Margin % L12M vs prior 12 months] ) * 100, "0.0" ) & " pts" )
+
+// Colour of that text: green when Operating Margin % L12M moved the right way, red when not.
+Operating Margin % L12M vs prior 12 months Colour =
+IF ( ISBLANK ( [Operating Margin % L12M vs prior 12 months] ), "#5B6B7A", IF ( [Operating Margin % L12M vs prior 12 months] >= 0, "#2E9E6B", "#C2410C" ) )
+
+// Light background of the badge, to match the text colour.
+Operating Margin % L12M vs prior 12 months Background =
+IF ( ISBLANK ( [Operating Margin % L12M vs prior 12 months] ), "#EEF1F4", IF ( [Operating Margin % L12M vs prior 12 months] >= 0, "#E6F4EC", "#FBEAE2" ) )

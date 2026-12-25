@@ -1,0 +1,126 @@
+{
+  "version": "1.1.0",
+  "diagrams": [
+    {
+      "ordinal": 0,
+      "scrollPosition": {
+        "x": 0,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "location": {
+            "x": 920.0,
+            "y": 612.0
+          },
+          "nodeIndex": "Profit and Loss",
+          "nodeLineageTag": "6399e1ca-87f8-5ed3-aac3-c0a3e072a517",
+          "size": {
+            "height": 246,
+            "width": 234
+          },
+          "zIndex": 1
+        },
+        {
+          "location": {
+            "x": 1025.8,
+            "y": 150.0
+          },
+          "nodeIndex": "Date",
+          "nodeLineageTag": "78352469-4458-55b7-8d78-8ce2b784c249",
+          "size": {
+            "height": 324,
+            "width": 234
+          },
+          "zIndex": 2
+        },
+        {
+          "location": {
+            "x": 929.2,
+            "y": 1125.0
+          },
+          "nodeIndex": "Scenario",
+          "nodeLineageTag": "ac2395dd-d6ec-52e0-9919-a84c54455c6f",
+          "size": {
+            "height": 116,
+            "width": 234
+          },
+          "zIndex": 3
+        },
+        {
+          "location": {
+            "x": 1168.4,
+            "y": 1125.0
+          },
+          "nodeIndex": "Department",
+          "nodeLineageTag": "71d1adb2-3e0b-5e93-8cb4-396ebbb996ae",
+          "size": {
+            "height": 116,
+            "width": 234
+          },
+          "zIndex": 4
+        },
+        {
+          "location": {
+            "x": 625.6,
+            "y": 552.0
+          },
+          "nodeIndex": "Account",
+          "nodeLineageTag": "cdaa035f-3ad4-51ab-8c9e-d2763c2ad99d",
+          "size": {
+            "height": 350,
+            "width": 234
+          },
+          "zIndex": 5
+        },
+        {
+          "location": {
+            "x": 1426.0,
+            "y": 612.0
+          },
+          "nodeIndex": "Organization",
+          "nodeLineageTag": "4f610b80-52ae-54a6-a2f0-da99e4f6d9ca",
+          "size": {
+            "height": 246,
+            "width": 234
+          },
+          "zIndex": 6
+        },
+        {
+          "location": {
+            "x": 36.8,
+            "y": 1125.0
+          },
+          "nodeIndex": "Statement Line",
+          "nodeLineageTag": "25a321fc-94e2-5329-9f9f-51b64a86986f",
+          "size": {
+            "height": 142,
+            "width": 234
+          },
+          "zIndex": 7
+        },
+        {
+          "location": {
+            "x": 331.2,
+            "y": 1125.0
+          },
+          "nodeIndex": "_Measures",
+          "nodeLineageTag": "765b77ff-3f16-57f6-9e5d-65a809bd1283",
+          "size": {
+            "height": 90,
+            "width": 234
+          },
+          "zIndex": 8
+        }
+      ],
+      "name": "All tables",
+      "zoomValue": 50,
+      "pinKeyFieldsToTop": false,
+      "showExtraHeaderInfo": false,
+      "hideKeyFieldsWhenCollapsed": false,
+      "tablesLocked": false
+    }
+  ],
+  "selectedDiagram": "All tables",
+  "defaultDiagram": "All tables"
+}

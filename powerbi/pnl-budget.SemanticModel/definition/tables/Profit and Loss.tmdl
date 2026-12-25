@@ -1,0 +1,77 @@
+/// The profit-and-loss fact: one signed amount for each month, organization, department, scenario and account. Hidden columns only; use the measures.
+table 'Profit and Loss'
+	lineageTag: 6399e1ca-87f8-5ed3-aac3-c0a3e072a517
+
+	/// Reporting month (first day). Joins to the Date table.
+	column Month
+		dataType: dateTime
+		isHidden
+		formatString: mmm yyyy
+		lineageTag: 6b687861-7c14-50ee-92d5-0b04e8975b83
+		summarizeBy: none
+		sourceColumn: Month
+
+	/// Key of the Organization this row belongs to. Hidden: use the Organization columns instead.
+	column 'Organization Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 5e71d0e1-df22-54ae-ada2-f4afd41d627f
+		summarizeBy: none
+		sourceColumn: Organization Key
+
+	/// Key of the Department this row belongs to. Hidden: use the Department columns instead.
+	column 'Department Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 1c391c19-62c1-54e3-bde7-55d9e90c7445
+		summarizeBy: none
+		sourceColumn: Department Key
+
+	/// Key of the Scenario this row belongs to. Hidden: use the Scenario columns instead.
+	column 'Scenario Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 6ce66423-56c6-5927-ad31-94c6e3b3a385
+		summarizeBy: none
+		sourceColumn: Scenario Key
+
+	/// Key of the Account this row belongs to. Hidden: use the Account columns instead.
+	column 'Account Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 82d3a06a-7224-5f1b-a921-85462fb43b6b
+		summarizeBy: none
+		sourceColumn: Account Key
+
+	/// Amount as stored in the source: income positive, costs also positive.
+	column Amount
+		dataType: double
+		isHidden
+		formatString: #,0.00
+		lineageTag: 76913759-37a1-5c26-b29e-bab562d99403
+		summarizeBy: none
+		sourceColumn: Amount
+
+	/// Amount with the sign it has in net income: income plus, costs minus. Every subtotal is a plain sum of this column.
+	column 'Signed Amount'
+		dataType: double
+		isHidden
+		formatString: #,0.00
+		lineageTag: 8afa407c-5d83-5aac-8287-51462beec9f7
+		summarizeBy: none
+		sourceColumn: Signed Amount
+
+	partition 'Profit and Loss' = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(OutputFolder & "fact_pl.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {{"month", type date}, {"organization_key", Int64.Type}, {"department_key", Int64.Type}, {"scenario_key", Int64.Type}, {"account_key", Int64.Type}, {"amount", type number}, {"signed_amount", type number}}, "en-US"),
+				    Renamed = Table.RenameColumns(Typed, {{"month", "Month"}, {"organization_key", "Organization Key"}, {"department_key", "Department Key"}, {"scenario_key", "Scenario Key"}, {"account_key", "Account Key"}, {"amount", "Amount"}, {"signed_amount", "Signed Amount"}})
+				in
+				    Renamed

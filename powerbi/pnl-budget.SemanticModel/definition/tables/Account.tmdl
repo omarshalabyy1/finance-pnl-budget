@@ -1,0 +1,105 @@
+/// Profit-and-loss accounts, the lowest level of the chart of accounts. Each carries its account group and its section.
+table Account
+	lineageTag: cdaa035f-3ad4-51ab-8c9e-d2763c2ad99d
+
+	/// Surrogate key of the account, numbered in chart-of-accounts order. Sorts the Account column.
+	column 'Account Key'
+		dataType: int64
+		isKey
+		isHidden
+		formatString: 0
+		lineageTag: 3c0516c1-de9c-51ef-a5f6-770ff6ddcdb4
+		summarizeBy: none
+		sourceColumn: Account Key
+
+	/// Account number from the chart of accounts, for example 4110.
+	column 'Account Code'
+		dataType: string
+		lineageTag: 37da86e8-22f7-5359-b033-b1b4009265fc
+		summarizeBy: none
+		sourceColumn: Account Code
+
+	/// Profit-and-loss account (a leaf of the chart of accounts), in statement order.
+	column Account
+		dataType: string
+		lineageTag: 2e700536-bb83-5d49-8319-0cff3bc18438
+		sortByColumn: 'Account Key'
+		summarizeBy: none
+		sourceColumn: Account
+
+	/// Position of the account group in statement order. Sorts the Account Group column.
+	column 'Account Group Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 78348c50-4b15-5a4c-b61a-358e6b2edaba
+		summarizeBy: none
+		sourceColumn: Account Group Key
+
+	/// Cost or income group, for example Labor Expenses. Where the chart of accounts has no level between section and account, the group repeats the account name.
+	column 'Account Group'
+		dataType: string
+		lineageTag: 113fb834-f9a6-5f85-be73-056e3533d1ab
+		sortByColumn: 'Account Group Key'
+		summarizeBy: none
+		sourceColumn: Account Group
+
+	/// Position of the section in statement order. Sorts the Section column.
+	column 'Section Key'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 63ae0273-879d-5f10-8a02-63b5071fdd27
+		summarizeBy: none
+		sourceColumn: Section Key
+
+	/// Profit-and-loss section: Net Sales, Cost of Sales, Operating Expenses, Other Income and Expense or Taxes.
+	column Section
+		dataType: string
+		lineageTag: 36631bdb-64b4-53dc-9e7a-a60095e25e52
+		sortByColumn: 'Section Key'
+		summarizeBy: none
+		sourceColumn: Section
+
+	/// Revenue or Expenditures, as the source labels the account. Not used by a visual.
+	column 'Account Type'
+		dataType: string
+		isHidden
+		lineageTag: 2800a0cf-b68a-54cf-8888-b74b2ed29b81
+		summarizeBy: none
+		sourceColumn: Account Type
+
+	/// Plus or minus sign the source gives the account against its parent.
+	column Operator
+		dataType: string
+		isHidden
+		lineageTag: 945f1cf0-02dc-59f1-be6a-642d3f6698a1
+		summarizeBy: none
+		sourceColumn: Operator
+
+	/// Sign of the account in net income, the product of the operators up to Net Income (1 or -1).
+	column Sign
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 29c4c590-031b-5792-b21f-1bf94272564d
+		summarizeBy: none
+		sourceColumn: Sign
+
+	/// Yes when the budget has a line for this account.
+	column Budgeted
+		dataType: string
+		lineageTag: c73f432b-d380-57f1-90e7-7075ae33bf2f
+		summarizeBy: none
+		sourceColumn: Budgeted
+
+	partition Account = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(OutputFolder & "dim_account.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {{"account_key", Int64.Type}, {"account_code", type text}, {"account", type text}, {"account_group_key", Int64.Type}, {"account_group", type text}, {"section_key", Int64.Type}, {"section", type text}, {"account_type", type text}, {"operator", type text}, {"sign", Int64.Type}, {"budgeted", type text}}, "en-US"),
+				    Renamed = Table.RenameColumns(Typed, {{"account_key", "Account Key"}, {"account_code", "Account Code"}, {"account", "Account"}, {"account_group_key", "Account Group Key"}, {"account_group", "Account Group"}, {"section_key", "Section Key"}, {"section", "Section"}, {"account_type", "Account Type"}, {"operator", "Operator"}, {"sign", "Sign"}, {"budgeted", "Budgeted"}})
+				in
+				    Renamed

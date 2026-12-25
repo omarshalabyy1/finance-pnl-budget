@@ -1,0 +1,31 @@
+/// The department that books the amount. Flat: the source gives every department the same single parent, so there is no hierarchy to normalize.
+table Department
+	lineageTag: 71d1adb2-3e0b-5e93-8cb4-396ebbb996ae
+
+	/// Surrogate key of the department (the source key, already 1 to 7).
+	column 'Department Key'
+		dataType: int64
+		isKey
+		isHidden
+		formatString: 0
+		lineageTag: 825db38c-2bb1-5003-9e7a-fb2c5f7c7e26
+		summarizeBy: none
+		sourceColumn: Department Key
+
+	/// Department group that books the cost, for example Sales and Marketing.
+	column Department
+		dataType: string
+		lineageTag: 6a9f8bfe-5559-5217-bee4-492f74379023
+		summarizeBy: none
+		sourceColumn: Department
+
+	partition Department = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(OutputFolder & "dim_department.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {{"department_key", Int64.Type}, {"department", type text}}, "en-US"),
+				    Renamed = Table.RenameColumns(Typed, {{"department_key", "Department Key"}, {"department", "Department"}})
+				in
+				    Renamed

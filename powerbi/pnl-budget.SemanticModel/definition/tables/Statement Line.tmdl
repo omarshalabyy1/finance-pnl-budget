@@ -1,0 +1,39 @@
+/// Disconnected on purpose: it only supplies the eight rows of the statement table. Gross Margin, Operating Profit and Net Income are subtotals of several sections, so they cannot be filtered through a relationship; the measures Line Amt, Line Actual and Line Budget choose the amount for each row.
+table 'Statement Line'
+	lineageTag: 25a321fc-94e2-5329-9f9f-51b64a86986f
+
+	/// Position of the line in the statement. Sorts the Line column.
+	column 'Line Order'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: d60d666b-a63c-59c8-bc00-da72b7181179
+		summarizeBy: none
+		sourceColumn: Line Order
+
+	/// Row of the profit-and-loss statement, from Net Sales to Net Income. The measure Line Amt reads the row and returns its amount.
+	column Line
+		dataType: string
+		lineageTag: b2c7399d-25ca-5720-b606-c928f276c185
+		sortByColumn: 'Line Order'
+		summarizeBy: none
+		sourceColumn: Line
+
+	/// Line, subtotal or total.
+	column 'Line Kind'
+		dataType: string
+		isHidden
+		lineageTag: 12b36c73-686b-5b00-b8a9-84b9f64ea120
+		summarizeBy: none
+		sourceColumn: Line Kind
+
+	partition 'Statement Line' = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(OutputFolder & "dim_statement_line.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Typed = Table.TransformColumnTypes(Promoted, {{"line_order", Int64.Type}, {"line", type text}, {"line_kind", type text}}, "en-US"),
+				    Renamed = Table.RenameColumns(Typed, {{"line_order", "Line Order"}, {"line", "Line"}, {"line_kind", "Line Kind"}})
+				in
+				    Renamed

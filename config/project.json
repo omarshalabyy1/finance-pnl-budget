@@ -1,0 +1,44 @@
+{
+  "title": "Profit and loss against budget",
+  "inputs": {
+    "fact": "FactFinance.csv",
+    "account": "DimAccount.csv",
+    "organization": "DimOrganization.csv",
+    "department": "DimDepartmentGroup.csv",
+    "scenario": "DimScenario.csv"
+  },
+  "rules": {
+    "root_account_key": 47,
+    "sections": {
+      "Net Sales": 50,
+      "Cost of Sales": 55,
+      "Operating Expenses": 58,
+      "Other Income and Expense": 88,
+      "Taxes": 94
+    },
+    "first_of_month_belongs_to_previous_month": true
+  },
+  "report": {
+    "default_year": 2013,
+    "compare_year": 2012
+  },
+  "currencies": {
+    "6": [
+      "AUD",
+      "Australian Dollar"
+    ],
+    "19": [
+      "CAD",
+      "Canadian Dollar"
+    ],
+    "36": [
+      "EUR",
+      "EURO"
+    ],
+    "100": [
+      "USD",
+      "US Dollar"
+    ]
+  },
+  "currencies_source": "DimCurrency.csv of the same AdventureWorks sample (not in data/input): DimOrganization only holds the currency key"
+}

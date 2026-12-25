@@ -1,0 +1,875 @@
+/// All measures of the model, in display folders. No data.
+table _Measures
+	lineageTag: 765b77ff-3f16-57f6-9e5d-65a809bd1283
+
+	/// Placeholder column that lets the table exist. Hidden.
+	/// The line's gap to budget as a bar left or right of zero, on one scale for all lines.
+	measure 'Line Variance SVG' =
+			VAR _v = [Line Variance]
+			VAR _top = MAXX ( ALLSELECTED ( 'Statement Line' ), ABS ( [Line Variance] ) )
+			VAR _w = ROUND ( 66 * DIVIDE ( ABS ( _v ), _top ), 0 )
+			RETURN
+			    IF (
+			        NOT ISBLANK ( _v ),
+			        "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='12' viewBox='0 0 140 12'><rect x='" & IF ( _v < 0, 70 - _w, 70 ) & "' y='1' width='" & _w & "' height='10' rx='2' fill='%23" & IF ( _v < 0, "C2410C", "2563EB" ) & "'/><rect x='69' y='0' width='2' height='12' fill='%230E1630'/></svg>"
+			    )
+		dataCategory: ImageUrl
+		displayFolder: SVG
+		lineageTag: afb34b01-c481-5a47-9244-fd4acbf1e49d
+
+	column Column1
+		dataType: string
+		isHidden
+		lineageTag: 3c54790f-fc80-57f5-a138-5d60c44fbec8
+		summarizeBy: none
+		sourceColumn: Column1
+
+	/// Signed amount: income counts plus and costs minus, so every subtotal adds up. Scenario is not chosen here.
+	measure Amount =
+			SUM ( 'Profit and Loss'[Signed Amount] )
+		formatString: #,0
+		displayFolder: Building blocks
+		lineageTag: 1865333b-571b-533a-8f46-5ebcd0278533
+
+	/// Signed amount of the Net Sales section, any scenario.
+	measure 'Net Sales Amt' =
+			CALCULATE ( [Amount], Account[Section] = "Net Sales" )
+		formatString: #,0
+		displayFolder: Building blocks
+		lineageTag: c191e724-ec07-56bc-a827-853ce500467d
+
+	/// Signed amount of the Cost of Sales section, any scenario.
+	measure 'Cost of Sales Amt' =
+			CALCULATE ( [Amount], Account[Section] = "Cost of Sales" )
+		formatString: #,0
+		displayFolder: Building blocks
+		lineageTag: e21a9744-01db-5f5e-a319-72ad4c262000
+
+	/// Signed amount of the Operating Expenses section, any scenario.
+	measure 'Operating Expenses Amt' =
+			CALCULATE ( [Amount], Account[Section] = "Operating Expenses" )
+		formatString: #,0
+		displayFolder: Building blocks
+		lineageTag: 8faab3d2-9fa9-573c-a23c-9ccba48d9b7b
+
+	/// Signed amount of the Other Income and Expense section, any scenario.
+	measure 'Other Income and Expense Amt' =
+			CALCULATE ( [Amount], Account[Section] = "Other Income and Expense" )
+		formatString: #,0
+		displayFolder: Building blocks
+		lineageTag: fe0f6ba5-692f-5a7b-a22b-dc1908c80ca5
+
+	/// Signed amount of the Taxes section, any scenario.
+	measure 'Taxes Amt' =
+			CALCULATE ( [Amount], Account[Section] = "Taxes" )
+		formatString: #,0
+		displayFolder: Building blocks
+		lineageTag: 5a29bc26-3479-5529-a53d-02c131d885fb
+
+	/// Net sales plus cost of sales (cost is negative).
+	measure 'Gross Margin Amt' =
+			[Net Sales Amt] + [Cost of Sales Amt]
+		formatString: #,0
+		displayFolder: Building blocks
+		lineageTag: 8c6ba873-2205-5fa6-a0d0-4727d65744ac
+
+	/// Gross margin plus operating expenses (negative).
+	measure 'Operating Profit Amt' =
+			[Gross Margin Amt] + [Operating Expenses Amt]
+		formatString: #,0
+		displayFolder: Building blocks
+		lineageTag: fc9a752b-6461-52e8-a603-3c21e15f1e0f
+
+	/// Operating profit plus other income and expense plus taxes (negative).
+	measure 'Net Income Amt' =
+			[Operating Profit Amt] + [Other Income and Expense Amt] + [Taxes Amt]
+		formatString: #,0
+		displayFolder: Building blocks
+		lineageTag: 73d7d0d2-ebe1-58db-af70-bdb4b9c9ea0f
+
+	/// The amount for the profit and loss line on the current row of the statement table.
+	measure 'Line Amt' =
+			SWITCH (
+			    SELECTEDVALUE ( 'Statement Line'[Line] ),
+			    "Net Sales", [Net Sales Amt],
+			    "Cost of Sales", [Cost of Sales Amt],
+			    "Gross Margin", [Gross Margin Amt],
+			    "Operating Expenses", [Operating Expenses Amt],
+			    "Operating Profit", [Operating Profit Amt],
+			    "Other Income and Expense", [Other Income and Expense Amt],
+			    "Taxes", [Taxes Amt],
+			    "Net Income", [Net Income Amt]
+			)
+		formatString: #,0
+		displayFolder: Building blocks
+		lineageTag: c314c330-96ce-5430-b1e9-37f50cf038df
+
+	/// Net Sales, actual, signed (costs are negative).
+	measure 'Net Sales' =
+			CALCULATE ( [Net Sales Amt], Scenario[Scenario] = "Actual" )
+		formatString: #,0
+		displayFolder: Actual
+		lineageTag: 4d52b6a9-3025-5122-9a0f-4f4f914f6ec6
+
+	/// Cost of Sales, actual, signed (costs are negative).
+	measure 'Cost of Sales' =
+			CALCULATE ( [Cost of Sales Amt], Scenario[Scenario] = "Actual" )
+		formatString: #,0
+		displayFolder: Actual
+		lineageTag: 934f3764-86d4-5d33-a5f6-f551c46bed9b
+
+	/// Operating Expenses, actual, signed (costs are negative).
+	measure 'Operating Expenses' =
+			CALCULATE ( [Operating Expenses Amt], Scenario[Scenario] = "Actual" )
+		formatString: #,0
+		displayFolder: Actual
+		lineageTag: a1fcca5f-89ba-5ebe-9a83-9d8e997eb6d7
+
+	/// Gross Margin, actual, signed (costs are negative).
+	measure 'Gross Margin' =
+			CALCULATE ( [Gross Margin Amt], Scenario[Scenario] = "Actual" )
+		formatString: #,0
+		displayFolder: Actual
+		lineageTag: 9d334246-3c47-56b6-ab44-78f8a0fae264
+
+	/// Operating Profit, actual, signed (costs are negative).
+	measure 'Operating Profit' =
+			CALCULATE ( [Operating Profit Amt], Scenario[Scenario] = "Actual" )
+		formatString: #,0
+		displayFolder: Actual
+		lineageTag: 5d972080-5121-5730-bcf6-8b8cc07d536e
+
+	/// Other Income and Expense, actual, signed (costs are negative).
+	measure 'Other Income and Expense' =
+			CALCULATE ( [Other Income and Expense Amt], Scenario[Scenario] = "Actual" )
+		formatString: #,0
+		displayFolder: Actual
+		lineageTag: b8bb7da2-c192-5bd9-8bc6-2f4509fbe7b8
+
+	/// Taxes, actual, signed (costs are negative).
+	measure Taxes =
+			CALCULATE ( [Taxes Amt], Scenario[Scenario] = "Actual" )
+		formatString: #,0
+		displayFolder: Actual
+		lineageTag: 7de63951-111c-595e-ba1d-919a1b3ae131
+
+	/// Net Income, actual, signed (costs are negative).
+	measure 'Net Income' =
+			CALCULATE ( [Net Income Amt], Scenario[Scenario] = "Actual" )
+		formatString: #,0
+		displayFolder: Actual
+		lineageTag: 2bf6155f-ce39-521b-a138-6ccec824b272
+
+	/// Salaries, payroll taxes and employee benefits, actual.
+	measure 'Labor Expenses' =
+			CALCULATE ( [Operating Expenses], Account[Account Group] = "Labor Expenses" )
+		formatString: #,0
+		displayFolder: Actual
+		lineageTag: 574b681c-fd2b-55cb-83f7-5dcdadbebb9e
+
+	/// Gross margin as a share of net sales.
+	measure 'Gross Margin %' =
+			DIVIDE ( [Gross Margin], [Net Sales] )
+		formatString: 0.0%
+		displayFolder: Actual
+		lineageTag: 509d3b30-d71b-520d-8015-01ee9db1e252
+
+	/// Operating profit as a share of net sales.
+	measure 'Operating Margin %' =
+			DIVIDE ( [Operating Profit], [Net Sales] )
+		formatString: 0.0%
+		displayFolder: Actual
+		lineageTag: 83965d5f-97d9-5247-8a44-8efd6e2c5bb5
+
+	/// Operating expenses as a share of net sales.
+	measure 'Opex % of Net Sales' =
+			DIVIDE ( -[Operating Expenses], [Net Sales] )
+		formatString: 0.0%
+		displayFolder: Actual
+		lineageTag: 0a853d3b-1ae5-5b97-8c3f-0a5acc74d126
+
+	/// Share of operating expenses that is labor.
+	measure 'Labor % of Opex' =
+			DIVIDE ( [Labor Expenses], [Operating Expenses] )
+		formatString: 0.0%
+		displayFolder: Actual
+		lineageTag: a989f4e1-2648-5e14-96b4-a9e35eea3228
+
+	/// Actual amount for the statement line.
+	measure 'Line Actual' =
+			CALCULATE ( [Line Amt], Scenario[Scenario] = "Actual" )
+		formatString: #,0;-#,0
+		displayFolder: Actual
+		lineageTag: 72a63af0-3ac0-5cc0-aded-bf5be178e0a9
+
+	/// Operating expenses as a positive cost, for bars and tables.
+	measure 'Operating Expenses Cost' =
+			-[Operating Expenses]
+		formatString: #,0
+		displayFolder: Actual
+		lineageTag: 57566469-7581-5c07-a7bd-b52800c96182
+
+	/// Net Sales for the same period one year earlier.
+	measure 'Net Sales PY' =
+			CALCULATE ( [Net Sales], SAMEPERIODLASTYEAR ( 'Date'[Date] ) )
+		formatString: #,0
+		displayFolder: Prior year
+		lineageTag: 00660d87-2845-5828-a244-018bfac82f5a
+
+	/// Gross Margin for the same period one year earlier.
+	measure 'Gross Margin PY' =
+			CALCULATE ( [Gross Margin], SAMEPERIODLASTYEAR ( 'Date'[Date] ) )
+		formatString: #,0
+		displayFolder: Prior year
+		lineageTag: d202acb1-cd23-5ef9-b653-3b3f116237f6
+
+	/// Operating Expenses for the same period one year earlier.
+	measure 'Operating Expenses PY' =
+			CALCULATE ( [Operating Expenses], SAMEPERIODLASTYEAR ( 'Date'[Date] ) )
+		formatString: #,0
+		displayFolder: Prior year
+		lineageTag: 55932a2f-4f21-5ffa-9db4-8b8af23da570
+
+	/// Labor Expenses for the same period one year earlier.
+	measure 'Labor Expenses PY' =
+			CALCULATE ( [Labor Expenses], SAMEPERIODLASTYEAR ( 'Date'[Date] ) )
+		formatString: #,0
+		displayFolder: Prior year
+		lineageTag: 247f677c-5342-5060-bd4b-6dc76c83fb5c
+
+	/// Operating Profit for the same period one year earlier.
+	measure 'Operating Profit PY' =
+			CALCULATE ( [Operating Profit], SAMEPERIODLASTYEAR ( 'Date'[Date] ) )
+		formatString: #,0
+		displayFolder: Prior year
+		lineageTag: fceff03c-8432-5678-8262-7a2d231f3045
+
+	/// Net Income for the same period one year earlier.
+	measure 'Net Income PY' =
+			CALCULATE ( [Net Income], SAMEPERIODLASTYEAR ( 'Date'[Date] ) )
+		formatString: #,0
+		displayFolder: Prior year
+		lineageTag: 2aee7cb7-06c1-5777-8ccf-09439a983af2
+
+	/// Operating expenses as a positive cost, one year earlier.
+	measure 'Operating Expenses Cost PY' =
+			-[Operating Expenses PY]
+		formatString: #,0
+		displayFolder: Prior year
+		lineageTag: 42392bbd-a111-50c4-bdd0-c1dbf8eb350a
+
+	/// Change in operating cost against last year. Positive means costs rose.
+	measure 'Operating Expenses Cost vs PY %' =
+			DIVIDE ( [Operating Expenses Cost] - [Operating Expenses Cost PY], [Operating Expenses Cost PY] )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Prior year
+		lineageTag: 4553ff51-e0fe-59af-b9a2-763b75bd02a5
+
+	/// Gross margin % one year earlier.
+	measure 'Gross Margin % PY' =
+			DIVIDE ( [Gross Margin PY], [Net Sales PY] )
+		formatString: 0.0%
+		displayFolder: Prior year
+		lineageTag: 8605c185-fb84-5594-b87b-2ea425578609
+
+	/// Operating expenses as a share of net sales, one year earlier.
+	measure 'Opex % of Net Sales PY' =
+			DIVIDE ( -[Operating Expenses PY], [Net Sales PY] )
+		formatString: 0.0%
+		displayFolder: Prior year
+		lineageTag: a00904a4-e5cc-5b94-9b3f-c8faf342ad5e
+
+	/// Statement line for the same period one year earlier.
+	measure 'Line PY' =
+			CALCULATE ( [Line Actual], SAMEPERIODLASTYEAR ( 'Date'[Date] ) )
+		formatString: #,0;-#,0
+		displayFolder: Prior year
+		lineageTag: 1a713e9f-6ea8-5a8b-8c33-e3a4dbf691be
+
+	/// Change against last year, as a share of last year. Positive is better because costs are negative.
+	measure 'Line vs PY %' =
+			DIVIDE ( [Line Actual] - [Line PY], ABS ( [Line PY] ) )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Prior year
+		lineageTag: 7cb5dfd8-2bb4-5fcd-a2ae-d7c9537ba65a
+
+	/// Budget amount. The budget covers one 12-month window, six divisions and 28 accounts.
+	measure 'Amount Budget' =
+			CALCULATE ( [Amount], Scenario[Scenario] = "Budget" )
+		formatString: #,0
+		displayFolder: Budget
+		lineageTag: 8c6ffdc4-3d93-5b03-a2e4-656efee6e69e
+
+	/// Actual amount for the same months, divisions and accounts the budget covers, so the comparison is like for like.
+	measure 'Amount in Budget Scope' =
+			CALCULATE ( [Amount], Scenario[Scenario] = "Actual", Account[Budgeted] = "Yes", Organization[Budgeted] = "Yes", 'Date'[In Budget Window] = TRUE () )
+		formatString: #,0
+		displayFolder: Budget
+		lineageTag: 5e765e6d-71f7-5c81-8bdc-87a25f1ff503
+
+	/// Actual minus budget on signed amounts: positive is better (more income or less cost).
+	measure 'Variance to Budget' =
+			IF ( ISBLANK ( [Amount Budget] ), BLANK (), [Amount in Budget Scope] - [Amount Budget] )
+		formatString: +#,0;-#,0;0
+		displayFolder: Budget
+		lineageTag: 52c18909-0de0-519a-9d05-854ed0453255
+
+	/// Variance as a share of the budget.
+	measure 'Variance to Budget %' =
+			DIVIDE ( [Variance to Budget], ABS ( [Amount Budget] ) )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Budget
+		lineageTag: cb779082-af84-5ba5-9be6-77ba80848bb4
+
+	/// Net Sales, actual, for the budgeted months, divisions and accounts.
+	measure 'Net Sales (Budget Scope)' =
+			CALCULATE ( [Net Sales Amt], Scenario[Scenario] = "Actual", Account[Budgeted] = "Yes", Organization[Budgeted] = "Yes", 'Date'[In Budget Window] = TRUE () )
+		formatString: #,0
+		displayFolder: Budget
+		lineageTag: 44a5ec6c-5057-5278-be89-eb3807ee0a98
+
+	/// Net Sales in the budget.
+	measure 'Net Sales Budget' =
+			CALCULATE ( [Net Sales Amt], Scenario[Scenario] = "Budget" )
+		formatString: #,0
+		displayFolder: Budget
+		lineageTag: adcbbb00-f450-5dfe-bcab-5800e2a3fc57
+
+	/// Cost of Sales, actual, for the budgeted months, divisions and accounts.
+	measure 'Cost of Sales (Budget Scope)' =
+			CALCULATE ( [Cost of Sales Amt], Scenario[Scenario] = "Actual", Account[Budgeted] = "Yes", Organization[Budgeted] = "Yes", 'Date'[In Budget Window] = TRUE () )
+		formatString: #,0
+		displayFolder: Budget
+		lineageTag: 77bd4d4e-ad4b-541b-b14a-2278f7dd5cf5
+
+	/// Cost of Sales in the budget.
+	measure 'Cost of Sales Budget' =
+			CALCULATE ( [Cost of Sales Amt], Scenario[Scenario] = "Budget" )
+		formatString: #,0
+		displayFolder: Budget
+		lineageTag: 0b83c96f-f572-5adc-b2df-2b6fa4ca639c
+
+	/// Operating Expenses, actual, for the budgeted months, divisions and accounts.
+	measure 'Operating Expenses (Budget Scope)' =
+			CALCULATE ( [Operating Expenses Amt], Scenario[Scenario] = "Actual", Account[Budgeted] = "Yes", Organization[Budgeted] = "Yes", 'Date'[In Budget Window] = TRUE () )
+		formatString: #,0
+		displayFolder: Budget
+		lineageTag: 9983d73f-47c0-5180-a325-d71706166652
+
+	/// Operating Expenses in the budget.
+	measure 'Operating Expenses Budget' =
+			CALCULATE ( [Operating Expenses Amt], Scenario[Scenario] = "Budget" )
+		formatString: #,0
+		displayFolder: Budget
+		lineageTag: b73cb858-b454-5092-8e4c-d68eb9d3cf01
+
+	/// Operating Profit, actual, for the budgeted months, divisions and accounts.
+	measure 'Operating Profit (Budget Scope)' =
+			CALCULATE ( [Operating Profit Amt], Scenario[Scenario] = "Actual", Account[Budgeted] = "Yes", Organization[Budgeted] = "Yes", 'Date'[In Budget Window] = TRUE () )
+		formatString: #,0
+		displayFolder: Budget
+		lineageTag: 85651ef3-f38b-528d-b1b4-673a7b9fbd48
+
+	/// Operating Profit in the budget.
+	measure 'Operating Profit Budget' =
+			CALCULATE ( [Operating Profit Amt], Scenario[Scenario] = "Budget" )
+		formatString: #,0
+		displayFolder: Budget
+		lineageTag: dda6f7d3-7b32-5a76-89e6-f3805c9253ff
+
+	/// Actual for the statement line, budget scope.
+	measure 'Line Actual (Budget Scope)' =
+			CALCULATE ( [Line Amt], Scenario[Scenario] = "Actual", Account[Budgeted] = "Yes", Organization[Budgeted] = "Yes", 'Date'[In Budget Window] = TRUE () )
+		formatString: #,0;-#,0
+		displayFolder: Budget
+		lineageTag: 4cd8dcf1-f6cc-53ff-8b5f-fe94c7ca4d28
+
+	/// Budget for the statement line.
+	measure 'Line Budget' =
+			CALCULATE ( [Line Amt], Scenario[Scenario] = "Budget" )
+		formatString: #,0;-#,0
+		displayFolder: Budget
+		lineageTag: ace08f9e-5a1e-59b9-8d60-b2e803930cf2
+
+	/// Actual minus budget for the statement line.
+	measure 'Line Variance' =
+			IF ( ISBLANK ( [Line Budget] ), BLANK (), [Line Actual (Budget Scope)] - [Line Budget] )
+		formatString: +#,0;-#,0;0
+		displayFolder: Budget
+		lineageTag: 4fbba829-ba7b-5437-b154-0a10eb282f52
+
+	/// Line variance as a share of the budget.
+	measure 'Line Variance %' =
+			DIVIDE ( [Line Variance], ABS ( [Line Budget] ) )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: Budget
+		lineageTag: 67e7728c-3ce4-5f91-bf02-af51de18689f
+
+	/// Net Sales over the 12 months ending with the last month in view.
+	measure 'Net Sales L12M' =
+			CALCULATE ( [Net Sales], DATESINPERIOD ( 'Date'[Date], MAX ( 'Date'[Date] ), -12, MONTH ) )
+		formatString: #,0
+		displayFolder: Last 12 months
+		lineageTag: 50fcbbe5-7e8c-5633-8a79-fe93d616befd
+
+	/// Net Sales over the 12 months before that.
+	measure 'Net Sales Prior L12M' =
+			CALCULATE ( [Net Sales L12M], SAMEPERIODLASTYEAR ( 'Date'[Date] ) )
+		formatString: #,0
+		displayFolder: Last 12 months
+		lineageTag: 229656e7-7ba9-5ffd-bc32-072d821c6628
+
+	/// Operating Profit over the 12 months ending with the last month in view.
+	measure 'Operating Profit L12M' =
+			CALCULATE ( [Operating Profit], DATESINPERIOD ( 'Date'[Date], MAX ( 'Date'[Date] ), -12, MONTH ) )
+		formatString: #,0
+		displayFolder: Last 12 months
+		lineageTag: 679b2214-b995-5604-a0cd-6310b12fd427
+
+	/// Operating Profit over the 12 months before that.
+	measure 'Operating Profit Prior L12M' =
+			CALCULATE ( [Operating Profit L12M], SAMEPERIODLASTYEAR ( 'Date'[Date] ) )
+		formatString: #,0
+		displayFolder: Last 12 months
+		lineageTag: 2cecf686-ccce-5c1e-be5b-b77932daf8c7
+
+	/// Net Income over the 12 months ending with the last month in view.
+	measure 'Net Income L12M' =
+			CALCULATE ( [Net Income], DATESINPERIOD ( 'Date'[Date], MAX ( 'Date'[Date] ), -12, MONTH ) )
+		formatString: #,0
+		displayFolder: Last 12 months
+		lineageTag: 5741b0e2-1a43-50c9-975a-b68174d406e0
+
+	/// Net Income over the 12 months before that.
+	measure 'Net Income Prior L12M' =
+			CALCULATE ( [Net Income L12M], SAMEPERIODLASTYEAR ( 'Date'[Date] ) )
+		formatString: #,0
+		displayFolder: Last 12 months
+		lineageTag: 37ef417f-0c1a-5ca2-a966-3fe0dd6592ef
+
+	/// Operating margin over the last 12 months.
+	measure 'Operating Margin % L12M' =
+			DIVIDE ( [Operating Profit L12M], [Net Sales L12M] )
+		formatString: 0.0%
+		displayFolder: Last 12 months
+		lineageTag: 3741dcfb-afe1-5910-a97b-f108efc00d6d
+
+	/// Operating margin over the 12 months before that.
+	measure 'Operating Margin % Prior L12M' =
+			DIVIDE ( [Operating Profit Prior L12M], [Net Sales Prior L12M] )
+		formatString: 0.0%
+		displayFolder: Last 12 months
+		lineageTag: d6989d98-1053-5a5a-a4d5-a33f8003b050
+
+	/// Change of Net Sales against prior year as a share of the earlier value.
+	measure 'Net Sales vs prior year' =
+			DIVIDE ( [Net Sales] - [Net Sales PY], ABS ( [Net Sales PY] ) )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: KPI deltas
+		lineageTag: 618647e9-b70d-5447-8617-91106d150380
+
+	/// Badge on the Net Sales card: arrow and change against prior year.
+	measure 'Net Sales vs prior year Label' =
+			VAR Change = [Net Sales vs prior year]
+			RETURN
+			    IF ( ISBLANK ( Change ), "No data", IF ( Change >= 0, "▲ ", "▼ " ) & FORMAT ( ABS ( [Net Sales vs prior year] ), "0.0%" ) )
+		displayFolder: KPI deltas
+		lineageTag: 7ed7117f-2fab-577a-9779-872d1d117347
+
+	/// Colour of that text: green when Net Sales moved the right way, red when not.
+	measure 'Net Sales vs prior year Colour' =
+			IF ( ISBLANK ( [Net Sales vs prior year] ), "#5B6B7A", IF ( [Net Sales vs prior year] >= 0, "#2E9E6B", "#C2410C" ) )
+		displayFolder: KPI deltas
+		lineageTag: 8f3bbd2d-38bc-58eb-877d-c99d74034618
+
+	/// Light background of the badge, to match the text colour.
+	measure 'Net Sales vs prior year Background' =
+			IF ( ISBLANK ( [Net Sales vs prior year] ), "#EEF1F4", IF ( [Net Sales vs prior year] >= 0, "#E6F4EC", "#FBEAE2" ) )
+		displayFolder: KPI deltas
+		lineageTag: f301f07b-0ab1-57bf-be4e-aecf02ffde77
+
+	/// Change of Operating Profit against prior year as a share of the earlier value.
+	measure 'Operating Profit vs prior year' =
+			DIVIDE ( [Operating Profit] - [Operating Profit PY], ABS ( [Operating Profit PY] ) )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: KPI deltas
+		lineageTag: e15fa16e-016e-57f1-88cc-357ff4c737c4
+
+	/// Badge on the Operating Profit card: arrow and change against prior year.
+	measure 'Operating Profit vs prior year Label' =
+			VAR Change = [Operating Profit vs prior year]
+			RETURN
+			    IF ( ISBLANK ( Change ), "No data", IF ( Change >= 0, "▲ ", "▼ " ) & FORMAT ( ABS ( [Operating Profit vs prior year] ), "0.0%" ) )
+		displayFolder: KPI deltas
+		lineageTag: cd9520ba-2047-5ad4-9a95-79776827dc76
+
+	/// Colour of that text: green when Operating Profit moved the right way, red when not.
+	measure 'Operating Profit vs prior year Colour' =
+			IF ( ISBLANK ( [Operating Profit vs prior year] ), "#5B6B7A", IF ( [Operating Profit vs prior year] >= 0, "#2E9E6B", "#C2410C" ) )
+		displayFolder: KPI deltas
+		lineageTag: bd45393b-26d8-565f-b90a-84927b110d1f
+
+	/// Light background of the badge, to match the text colour.
+	measure 'Operating Profit vs prior year Background' =
+			IF ( ISBLANK ( [Operating Profit vs prior year] ), "#EEF1F4", IF ( [Operating Profit vs prior year] >= 0, "#E6F4EC", "#FBEAE2" ) )
+		displayFolder: KPI deltas
+		lineageTag: 2a723d2d-7963-5d64-89bf-fe8bd6f00dad
+
+	/// Change of Net Income against prior year as a share of the earlier value.
+	measure 'Net Income vs prior year' =
+			DIVIDE ( [Net Income] - [Net Income PY], ABS ( [Net Income PY] ) )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: KPI deltas
+		lineageTag: ab79d765-a07a-5c45-a5ce-1b40fede543f
+
+	/// Badge on the Net Income card: arrow and change against prior year.
+	measure 'Net Income vs prior year Label' =
+			VAR Change = [Net Income vs prior year]
+			RETURN
+			    IF ( ISBLANK ( Change ), "No data", IF ( Change >= 0, "▲ ", "▼ " ) & FORMAT ( ABS ( [Net Income vs prior year] ), "0.0%" ) )
+		displayFolder: KPI deltas
+		lineageTag: 8aef17cd-f11b-5dad-a0e9-331c1a1f9643
+
+	/// Colour of that text: green when Net Income moved the right way, red when not.
+	measure 'Net Income vs prior year Colour' =
+			IF ( ISBLANK ( [Net Income vs prior year] ), "#5B6B7A", IF ( [Net Income vs prior year] >= 0, "#2E9E6B", "#C2410C" ) )
+		displayFolder: KPI deltas
+		lineageTag: a9c8fd0a-6fe6-5106-844f-430138a647c8
+
+	/// Light background of the badge, to match the text colour.
+	measure 'Net Income vs prior year Background' =
+			IF ( ISBLANK ( [Net Income vs prior year] ), "#EEF1F4", IF ( [Net Income vs prior year] >= 0, "#E6F4EC", "#FBEAE2" ) )
+		displayFolder: KPI deltas
+		lineageTag: cef19444-ff44-58ed-8f6b-303baff7e1d8
+
+	/// Change of Operating Expenses against prior year as a share of the earlier value.
+	measure 'Operating Expenses vs prior year' =
+			DIVIDE ( [Operating Expenses] - [Operating Expenses PY], ABS ( [Operating Expenses PY] ) )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: KPI deltas
+		lineageTag: 72ae98a2-e719-590d-8753-429a78edf4c3
+
+	/// Badge on the Operating Expenses card: arrow and change against prior year.
+	measure 'Operating Expenses vs prior year Label' =
+			VAR Change = [Operating Expenses vs prior year]
+			RETURN
+			    IF ( ISBLANK ( Change ), "No data", IF ( Change >= 0, "▲ ", "▼ " ) & FORMAT ( ABS ( [Operating Expenses vs prior year] ), "0.0%" ) )
+		displayFolder: KPI deltas
+		lineageTag: 48d715a3-9096-508c-b96b-467ddcfaae9f
+
+	/// Colour of that text: green when Operating Expenses moved the right way, red when not.
+	measure 'Operating Expenses vs prior year Colour' =
+			IF ( ISBLANK ( [Operating Expenses vs prior year] ), "#5B6B7A", IF ( [Operating Expenses vs prior year] >= 0, "#2E9E6B", "#C2410C" ) )
+		displayFolder: KPI deltas
+		lineageTag: 71a8b064-d1f7-565d-9523-d38a2dbaae01
+
+	/// Light background of the badge, to match the text colour.
+	measure 'Operating Expenses vs prior year Background' =
+			IF ( ISBLANK ( [Operating Expenses vs prior year] ), "#EEF1F4", IF ( [Operating Expenses vs prior year] >= 0, "#E6F4EC", "#FBEAE2" ) )
+		displayFolder: KPI deltas
+		lineageTag: a533bebf-313f-5f94-9d16-eb2311cc5c28
+
+	/// Change of Labor Expenses against prior year as a share of the earlier value.
+	measure 'Labor Expenses vs prior year' =
+			DIVIDE ( [Labor Expenses] - [Labor Expenses PY], ABS ( [Labor Expenses PY] ) )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: KPI deltas
+		lineageTag: 00bb0646-ddeb-5b8f-9e10-4c655524acdf
+
+	/// Badge on the Labor Expenses card: arrow and change against prior year.
+	measure 'Labor Expenses vs prior year Label' =
+			VAR Change = [Labor Expenses vs prior year]
+			RETURN
+			    IF ( ISBLANK ( Change ), "No data", IF ( Change >= 0, "▲ ", "▼ " ) & FORMAT ( ABS ( [Labor Expenses vs prior year] ), "0.0%" ) )
+		displayFolder: KPI deltas
+		lineageTag: 8facbc97-ad21-5552-bf8e-e0990e3f58f6
+
+	/// Colour of that text: green when Labor Expenses moved the right way, red when not.
+	measure 'Labor Expenses vs prior year Colour' =
+			IF ( ISBLANK ( [Labor Expenses vs prior year] ), "#5B6B7A", IF ( [Labor Expenses vs prior year] >= 0, "#2E9E6B", "#C2410C" ) )
+		displayFolder: KPI deltas
+		lineageTag: 53efb76a-0474-51ce-a3ac-795a0bfcfc32
+
+	/// Light background of the badge, to match the text colour.
+	measure 'Labor Expenses vs prior year Background' =
+			IF ( ISBLANK ( [Labor Expenses vs prior year] ), "#EEF1F4", IF ( [Labor Expenses vs prior year] >= 0, "#E6F4EC", "#FBEAE2" ) )
+		displayFolder: KPI deltas
+		lineageTag: 1c0d4f45-dadd-58f3-ba26-03c3e29a88ef
+
+	/// Change of Gross Margin % against prior year, in percentage points.
+	measure 'Gross Margin % vs prior year' =
+			[Gross Margin %] - [Gross Margin % PY]
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: KPI deltas
+		lineageTag: 65de199b-31bd-58f9-9a7b-9b188cb2b4bb
+
+	/// Badge on the Gross Margin % card: arrow and change against prior year.
+	measure 'Gross Margin % vs prior year Label' =
+			VAR Change = [Gross Margin % vs prior year]
+			RETURN
+			    IF ( ISBLANK ( Change ), "No data", IF ( Change >= 0, "▲ ", "▼ " ) & FORMAT ( ABS ( [Gross Margin % vs prior year] ) * 100, "0.0" ) & " pts" )
+		displayFolder: KPI deltas
+		lineageTag: 793d033a-5d6e-5627-9c3e-3c55f89a8c71
+
+	/// Colour of that text: green when Gross Margin % moved the right way, red when not.
+	measure 'Gross Margin % vs prior year Colour' =
+			IF ( ISBLANK ( [Gross Margin % vs prior year] ), "#5B6B7A", IF ( [Gross Margin % vs prior year] >= 0, "#2E9E6B", "#C2410C" ) )
+		displayFolder: KPI deltas
+		lineageTag: 695bf349-c20a-57c1-9939-27853a8f433a
+
+	/// Light background of the badge, to match the text colour.
+	measure 'Gross Margin % vs prior year Background' =
+			IF ( ISBLANK ( [Gross Margin % vs prior year] ), "#EEF1F4", IF ( [Gross Margin % vs prior year] >= 0, "#E6F4EC", "#FBEAE2" ) )
+		displayFolder: KPI deltas
+		lineageTag: 9548a08d-d5f0-5e17-bc2f-8491d865aad8
+
+	/// Change of Opex % of Net Sales against prior year, in percentage points.
+	measure 'Opex % of Net Sales vs prior year' =
+			[Opex % of Net Sales] - [Opex % of Net Sales PY]
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: KPI deltas
+		lineageTag: cb78ad2b-cb25-5252-aa7d-e32c78ecb729
+
+	/// Badge on the Opex % of Net Sales card: arrow and change against prior year.
+	measure 'Opex % of Net Sales vs prior year Label' =
+			VAR Change = [Opex % of Net Sales vs prior year]
+			RETURN
+			    IF ( ISBLANK ( Change ), "No data", IF ( Change >= 0, "▲ ", "▼ " ) & FORMAT ( ABS ( [Opex % of Net Sales vs prior year] ) * 100, "0.0" ) & " pts" )
+		displayFolder: KPI deltas
+		lineageTag: d8624b8d-1045-500b-9980-710e5c3d9913
+
+	/// Colour of that text: green when Opex % of Net Sales moved the right way, red when not.
+	measure 'Opex % of Net Sales vs prior year Colour' =
+			IF ( ISBLANK ( [Opex % of Net Sales vs prior year] ), "#5B6B7A", IF ( [Opex % of Net Sales vs prior year] <= 0, "#2E9E6B", "#C2410C" ) )
+		displayFolder: KPI deltas
+		lineageTag: d94344fa-ad5d-5caf-bd1d-7a0dc5694b88
+
+	/// Light background of the badge, to match the text colour.
+	measure 'Opex % of Net Sales vs prior year Background' =
+			IF ( ISBLANK ( [Opex % of Net Sales vs prior year] ), "#EEF1F4", IF ( [Opex % of Net Sales vs prior year] <= 0, "#E6F4EC", "#FBEAE2" ) )
+		displayFolder: KPI deltas
+		lineageTag: 175c8c21-f240-5925-9ad3-bf64f7d1ff81
+
+	/// Change of Net Sales (Budget Scope) against budget as a share of the earlier value.
+	measure 'Net Sales (Budget Scope) vs budget' =
+			DIVIDE ( [Net Sales (Budget Scope)] - [Net Sales Budget], ABS ( [Net Sales Budget] ) )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: KPI deltas
+		lineageTag: 6ff2dd23-6944-592c-8193-992041258de1
+
+	/// Badge on the Net Sales (Budget Scope) card: arrow and change against budget.
+	measure 'Net Sales (Budget Scope) vs budget Label' =
+			VAR Change = [Net Sales (Budget Scope) vs budget]
+			RETURN
+			    IF ( ISBLANK ( Change ), "No data", IF ( Change >= 0, "▲ ", "▼ " ) & FORMAT ( ABS ( [Net Sales (Budget Scope) vs budget] ), "0.0%" ) )
+		displayFolder: KPI deltas
+		lineageTag: a3c65014-0fd2-5b60-9126-ababcb74ab1e
+
+	/// Colour of that text: green when Net Sales (Budget Scope) moved the right way, red when not.
+	measure 'Net Sales (Budget Scope) vs budget Colour' =
+			IF ( ISBLANK ( [Net Sales (Budget Scope) vs budget] ), "#5B6B7A", IF ( [Net Sales (Budget Scope) vs budget] >= 0, "#2E9E6B", "#C2410C" ) )
+		displayFolder: KPI deltas
+		lineageTag: cd1ceb67-e93e-560a-a217-d266865ebe94
+
+	/// Light background of the badge, to match the text colour.
+	measure 'Net Sales (Budget Scope) vs budget Background' =
+			IF ( ISBLANK ( [Net Sales (Budget Scope) vs budget] ), "#EEF1F4", IF ( [Net Sales (Budget Scope) vs budget] >= 0, "#E6F4EC", "#FBEAE2" ) )
+		displayFolder: KPI deltas
+		lineageTag: 0f3ea348-a693-597b-a4d1-1546df4fe56a
+
+	/// Change of Cost of Sales (Budget Scope) against budget as a share of the earlier value.
+	measure 'Cost of Sales (Budget Scope) vs budget' =
+			DIVIDE ( [Cost of Sales (Budget Scope)] - [Cost of Sales Budget], ABS ( [Cost of Sales Budget] ) )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: KPI deltas
+		lineageTag: cb71987c-9efd-532e-98c6-d71cb5324b31
+
+	/// Badge on the Cost of Sales (Budget Scope) card: arrow and change against budget.
+	measure 'Cost of Sales (Budget Scope) vs budget Label' =
+			VAR Change = [Cost of Sales (Budget Scope) vs budget]
+			RETURN
+			    IF ( ISBLANK ( Change ), "No data", IF ( Change >= 0, "▲ ", "▼ " ) & FORMAT ( ABS ( [Cost of Sales (Budget Scope) vs budget] ), "0.0%" ) )
+		displayFolder: KPI deltas
+		lineageTag: 314b7b83-7908-545a-b1c2-71eb253b4242
+
+	/// Colour of that text: green when Cost of Sales (Budget Scope) moved the right way, red when not.
+	measure 'Cost of Sales (Budget Scope) vs budget Colour' =
+			IF ( ISBLANK ( [Cost of Sales (Budget Scope) vs budget] ), "#5B6B7A", IF ( [Cost of Sales (Budget Scope) vs budget] >= 0, "#2E9E6B", "#C2410C" ) )
+		displayFolder: KPI deltas
+		lineageTag: 4f2dcb95-1de2-5f02-b73d-56de64fcbe8b
+
+	/// Light background of the badge, to match the text colour.
+	measure 'Cost of Sales (Budget Scope) vs budget Background' =
+			IF ( ISBLANK ( [Cost of Sales (Budget Scope) vs budget] ), "#EEF1F4", IF ( [Cost of Sales (Budget Scope) vs budget] >= 0, "#E6F4EC", "#FBEAE2" ) )
+		displayFolder: KPI deltas
+		lineageTag: faaef8fa-e9d2-5661-aa16-a0d43c0dde5c
+
+	/// Change of Operating Expenses (Budget Scope) against budget as a share of the earlier value.
+	measure 'Operating Expenses (Budget Scope) vs budget' =
+			DIVIDE ( [Operating Expenses (Budget Scope)] - [Operating Expenses Budget], ABS ( [Operating Expenses Budget] ) )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: KPI deltas
+		lineageTag: 1d4c3066-2d45-5ec6-a12b-36cdd862f45f
+
+	/// Badge on the Operating Expenses (Budget Scope) card: arrow and change against budget.
+	measure 'Operating Expenses (Budget Scope) vs budget Label' =
+			VAR Change = [Operating Expenses (Budget Scope) vs budget]
+			RETURN
+			    IF ( ISBLANK ( Change ), "No data", IF ( Change >= 0, "▲ ", "▼ " ) & FORMAT ( ABS ( [Operating Expenses (Budget Scope) vs budget] ), "0.0%" ) )
+		displayFolder: KPI deltas
+		lineageTag: 10e81492-66a7-5e53-8096-e48446a24ae6
+
+	/// Colour of that text: green when Operating Expenses (Budget Scope) moved the right way, red when not.
+	measure 'Operating Expenses (Budget Scope) vs budget Colour' =
+			IF ( ISBLANK ( [Operating Expenses (Budget Scope) vs budget] ), "#5B6B7A", IF ( [Operating Expenses (Budget Scope) vs budget] >= 0, "#2E9E6B", "#C2410C" ) )
+		displayFolder: KPI deltas
+		lineageTag: e614cfc7-750b-5a7e-9d17-f00d783223d9
+
+	/// Light background of the badge, to match the text colour.
+	measure 'Operating Expenses (Budget Scope) vs budget Background' =
+			IF ( ISBLANK ( [Operating Expenses (Budget Scope) vs budget] ), "#EEF1F4", IF ( [Operating Expenses (Budget Scope) vs budget] >= 0, "#E6F4EC", "#FBEAE2" ) )
+		displayFolder: KPI deltas
+		lineageTag: a8c53553-9f82-595a-b311-b7940cffe786
+
+	/// Change of Operating Profit (Budget Scope) against budget as a share of the earlier value.
+	measure 'Operating Profit (Budget Scope) vs budget' =
+			DIVIDE ( [Operating Profit (Budget Scope)] - [Operating Profit Budget], ABS ( [Operating Profit Budget] ) )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: KPI deltas
+		lineageTag: f83a3f78-9847-533f-b33a-2b854ce43307
+
+	/// Badge on the Operating Profit (Budget Scope) card: arrow and change against budget.
+	measure 'Operating Profit (Budget Scope) vs budget Label' =
+			VAR Change = [Operating Profit (Budget Scope) vs budget]
+			RETURN
+			    IF ( ISBLANK ( Change ), "No data", IF ( Change >= 0, "▲ ", "▼ " ) & FORMAT ( ABS ( [Operating Profit (Budget Scope) vs budget] ), "0.0%" ) )
+		displayFolder: KPI deltas
+		lineageTag: 80838c3f-6522-5158-b19f-7098333aed67
+
+	/// Colour of that text: green when Operating Profit (Budget Scope) moved the right way, red when not.
+	measure 'Operating Profit (Budget Scope) vs budget Colour' =
+			IF ( ISBLANK ( [Operating Profit (Budget Scope) vs budget] ), "#5B6B7A", IF ( [Operating Profit (Budget Scope) vs budget] >= 0, "#2E9E6B", "#C2410C" ) )
+		displayFolder: KPI deltas
+		lineageTag: 68794524-20f2-5fca-aaf1-61c196b4555f
+
+	/// Light background of the badge, to match the text colour.
+	measure 'Operating Profit (Budget Scope) vs budget Background' =
+			IF ( ISBLANK ( [Operating Profit (Budget Scope) vs budget] ), "#EEF1F4", IF ( [Operating Profit (Budget Scope) vs budget] >= 0, "#E6F4EC", "#FBEAE2" ) )
+		displayFolder: KPI deltas
+		lineageTag: ce87c8aa-ae4d-5c06-8595-255e8b23cd39
+
+	/// Change of Net Sales L12M against prior 12 months as a share of the earlier value.
+	measure 'Net Sales L12M vs prior 12 months' =
+			DIVIDE ( [Net Sales L12M] - [Net Sales Prior L12M], ABS ( [Net Sales Prior L12M] ) )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: KPI deltas
+		lineageTag: 22c5e2a8-4288-5fb8-a9e5-cc4728b13b5f
+
+	/// Badge on the Net Sales L12M card: arrow and change against prior 12 months.
+	measure 'Net Sales L12M vs prior 12 months Label' =
+			VAR Change = [Net Sales L12M vs prior 12 months]
+			RETURN
+			    IF ( ISBLANK ( Change ), "No data", IF ( Change >= 0, "▲ ", "▼ " ) & FORMAT ( ABS ( [Net Sales L12M vs prior 12 months] ), "0.0%" ) )
+		displayFolder: KPI deltas
+		lineageTag: a43f4674-5b81-5ec2-ade3-2edc5ce031c2
+
+	/// Colour of that text: green when Net Sales L12M moved the right way, red when not.
+	measure 'Net Sales L12M vs prior 12 months Colour' =
+			IF ( ISBLANK ( [Net Sales L12M vs prior 12 months] ), "#5B6B7A", IF ( [Net Sales L12M vs prior 12 months] >= 0, "#2E9E6B", "#C2410C" ) )
+		displayFolder: KPI deltas
+		lineageTag: b6b9fa36-5861-5628-9d08-0d9b3c1f46db
+
+	/// Light background of the badge, to match the text colour.
+	measure 'Net Sales L12M vs prior 12 months Background' =
+			IF ( ISBLANK ( [Net Sales L12M vs prior 12 months] ), "#EEF1F4", IF ( [Net Sales L12M vs prior 12 months] >= 0, "#E6F4EC", "#FBEAE2" ) )
+		displayFolder: KPI deltas
+		lineageTag: e4aff61f-c76e-52ce-ad34-15219ca6b809
+
+	/// Change of Operating Profit L12M against prior 12 months as a share of the earlier value.
+	measure 'Operating Profit L12M vs prior 12 months' =
+			DIVIDE ( [Operating Profit L12M] - [Operating Profit Prior L12M], ABS ( [Operating Profit Prior L12M] ) )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: KPI deltas
+		lineageTag: 78502efa-ff11-5d25-96bb-91ab706dd70f
+
+	/// Badge on the Operating Profit L12M card: arrow and change against prior 12 months.
+	measure 'Operating Profit L12M vs prior 12 months Label' =
+			VAR Change = [Operating Profit L12M vs prior 12 months]
+			RETURN
+			    IF ( ISBLANK ( Change ), "No data", IF ( Change >= 0, "▲ ", "▼ " ) & FORMAT ( ABS ( [Operating Profit L12M vs prior 12 months] ), "0.0%" ) )
+		displayFolder: KPI deltas
+		lineageTag: 0482caf5-c1e2-57f7-883a-1b9f6661af0e
+
+	/// Colour of that text: green when Operating Profit L12M moved the right way, red when not.
+	measure 'Operating Profit L12M vs prior 12 months Colour' =
+			IF ( ISBLANK ( [Operating Profit L12M vs prior 12 months] ), "#5B6B7A", IF ( [Operating Profit L12M vs prior 12 months] >= 0, "#2E9E6B", "#C2410C" ) )
+		displayFolder: KPI deltas
+		lineageTag: 04bc12d3-41e9-5691-89f4-d2a89cd3702f
+
+	/// Light background of the badge, to match the text colour.
+	measure 'Operating Profit L12M vs prior 12 months Background' =
+			IF ( ISBLANK ( [Operating Profit L12M vs prior 12 months] ), "#EEF1F4", IF ( [Operating Profit L12M vs prior 12 months] >= 0, "#E6F4EC", "#FBEAE2" ) )
+		displayFolder: KPI deltas
+		lineageTag: db818d45-c261-5c3a-8695-64226df7e999
+
+	/// Change of Net Income L12M against prior 12 months as a share of the earlier value.
+	measure 'Net Income L12M vs prior 12 months' =
+			DIVIDE ( [Net Income L12M] - [Net Income Prior L12M], ABS ( [Net Income Prior L12M] ) )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: KPI deltas
+		lineageTag: 275f3e22-22c8-50bf-89d4-597ff690f43a
+
+	/// Badge on the Net Income L12M card: arrow and change against prior 12 months.
+	measure 'Net Income L12M vs prior 12 months Label' =
+			VAR Change = [Net Income L12M vs prior 12 months]
+			RETURN
+			    IF ( ISBLANK ( Change ), "No data", IF ( Change >= 0, "▲ ", "▼ " ) & FORMAT ( ABS ( [Net Income L12M vs prior 12 months] ), "0.0%" ) )
+		displayFolder: KPI deltas
+		lineageTag: b9641307-89f3-52fc-bd28-0428d7fedb4c
+
+	/// Colour of that text: green when Net Income L12M moved the right way, red when not.
+	measure 'Net Income L12M vs prior 12 months Colour' =
+			IF ( ISBLANK ( [Net Income L12M vs prior 12 months] ), "#5B6B7A", IF ( [Net Income L12M vs prior 12 months] >= 0, "#2E9E6B", "#C2410C" ) )
+		displayFolder: KPI deltas
+		lineageTag: 4ca351cd-6e05-5de2-bb28-89b0f3741ec4
+
+	/// Light background of the badge, to match the text colour.
+	measure 'Net Income L12M vs prior 12 months Background' =
+			IF ( ISBLANK ( [Net Income L12M vs prior 12 months] ), "#EEF1F4", IF ( [Net Income L12M vs prior 12 months] >= 0, "#E6F4EC", "#FBEAE2" ) )
+		displayFolder: KPI deltas
+		lineageTag: 62c0d96d-1aea-5a1c-a6bf-ad4e2a8757d5
+
+	/// Change of Operating Margin % L12M against prior 12 months, in percentage points.
+	measure 'Operating Margin % L12M vs prior 12 months' =
+			[Operating Margin % L12M] - [Operating Margin % Prior L12M]
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: KPI deltas
+		lineageTag: 7625179b-4d78-57db-b800-e00365e6028d
+
+	/// Badge on the Operating Margin % L12M card: arrow and change against prior 12 months.
+	measure 'Operating Margin % L12M vs prior 12 months Label' =
+			VAR Change = [Operating Margin % L12M vs prior 12 months]
+			RETURN
+			    IF ( ISBLANK ( Change ), "No data", IF ( Change >= 0, "▲ ", "▼ " ) & FORMAT ( ABS ( [Operating Margin % L12M vs prior 12 months] ) * 100, "0.0" ) & " pts" )
+		displayFolder: KPI deltas
+		lineageTag: 401c38d9-f9dc-5128-9ccf-1765cd1ef828
+
+	/// Colour of that text: green when Operating Margin % L12M moved the right way, red when not.
+	measure 'Operating Margin % L12M vs prior 12 months Colour' =
+			IF ( ISBLANK ( [Operating Margin % L12M vs prior 12 months] ), "#5B6B7A", IF ( [Operating Margin % L12M vs prior 12 months] >= 0, "#2E9E6B", "#C2410C" ) )
+		displayFolder: KPI deltas
+		lineageTag: eb40020a-3ab3-5da9-90ac-a9e65f2c18d1
+
+	/// Light background of the badge, to match the text colour.
+	measure 'Operating Margin % L12M vs prior 12 months Background' =
+			IF ( ISBLANK ( [Operating Margin % L12M vs prior 12 months] ), "#EEF1F4", IF ( [Operating Margin % L12M vs prior 12 months] >= 0, "#E6F4EC", "#FBEAE2" ) )
+		displayFolder: KPI deltas
+		lineageTag: 4700de84-428a-59b7-a068-204304161820
+
+	partition _Measures = m
+		mode: import
+		source =
+				let
+				    Source = #table ( type table [Column1 = text], {} )
+				in
+				    Source

@@ -1,0 +1,4 @@
+expression OutputFolder = "C:\Users\DELL\GitHub\finance-pnl-budget\output\" meta [IsParameterQuery = true, Type = "Text", IsParameterQueryRequired = true]
+	lineageTag: 48a4f160-e7a5-5af3-8bbb-6a5f87c9c979
+
+	annotation PBI_ResultType = Text
