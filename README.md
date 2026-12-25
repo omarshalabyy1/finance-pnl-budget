@@ -1,7 +1,7 @@
 # Profit and loss against budget
 
 A Power BI management pack: net sales to net income, against last year and against budget, by division, department and account.
-The model has one signed profit-and-loss fact, a star schema (7 data tables, 5 relationships), and 121 explicit measures.
+The model has one signed profit-and-loss fact, a star schema (7 data tables, 5 relationships), and 122 explicit measures.
 
 ![Budget against actual: four cards, the gap per statement line, the account groups and divisions behind it, and how the gap built up month by month](docs/screenshots/2-budget.png)
 
